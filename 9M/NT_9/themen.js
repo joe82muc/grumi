@@ -34,7 +34,10 @@ GrumiKursliste.bauen({
     "nt9m-kunststoffe3": "kunststoffe",
     // Nervensystem und Kommunikationstechnik (seit 26.11.2026): je eine Probe über alle Module N1 bis N6 bzw. T1 bis T4,
     // Animationen, offene Fragen, 45 Minuten, übliche Testregeln – dieselben Aufgaben wie in 9R, M-Schlüssel
-    "nt9m-nervensystem": "nervensystem", "nt9m-kommunikationstechnik": "kommunikationstechnik" },
+    "nt9m-nervensystem": "nervensystem", "nt9m-kommunikationstechnik": "kommunikationstechnik",
+    // Probe 2 Radioaktivität (seit 09.12.2026): Module R1 bis R5, 50 Punkte, je Aufgabe 1 oder 2 Punkte, Animationen,
+    // einfache offene Fragen – dieselben Aufgaben wie in 9R, M-Schlüssel; ohne Note 6 und ohne Beenden bei Verlassen/Kopieren
+    "nt9m-radioaktivitaet2": "radioaktivitaet" },
   themen: [
     {
       id: "rohstoffe", nr: "01", titel: "Organische Rohstoffe", kurz: "Organische Rohstoffe", icon: "🛢️",
