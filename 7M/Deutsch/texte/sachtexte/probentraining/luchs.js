@@ -1,0 +1,12 @@
+D7Texte.add({
+  id: "sach-luchs", titel: "Die Rückkehr des Luchses", textsorte: "Sachtext (für Erwachsene, mit Fachwörtern)", zug: "R7/M7",
+  modul: "Sachtexte und Informationen", unterthema: "Probentraining informierender Text: einen schweren Sachtext für Leser der 4. Klasse umschreiben", woerter: 183, schwierigkeit: "anspruchsvoll",
+  lehrplan: "D7 2.1, 2.3, 3.2, 3.3", thema: "Der Luchs kehrt nach Deutschland zurück", quelle: "Eigenständig für GRUMI erstellt.", lizenz: "eigener Text",
+  erstellung: "eigener Text für GRUMI, absichtlich in schwerer Sprache (lange Sätze, Fachwörter, Passiv), damit die Kinder ihn vereinfachen (Tatsachen: größte Wildkatze Europas; Pinselohren, Backenbart, Stummelschwanz mit schwarzer Spitze; Schulterhöhe um 60 cm, etwa 20 kg; Einzelgänger, dämmerungs- und nachtaktiv, Reviere oft über 100 km²; Hauptbeute Reh; im 19. Jahrhundert in Deutschland ausgerottet; Auswilderung im Böhmerwald in den 1980er-Jahren, später u. a. Harz und Pfälzerwald; Rote Liste Deutschland: stark gefährdet; Gefahren Straßenverkehr, illegale Tötung, Zerschneidung der Lebensräume)", zeilennummern: true, probe: false,
+  absaetze: [
+    "Der Eurasische Luchs ist die größte Wildkatze Europas. Charakteristisch sind seine Pinselohren, also schwarze Haarbüschel an den Ohrspitzen, sein Backenbart sowie der kurze Stummelschwanz mit schwarzer Spitze. Mit einer Schulterhöhe von rund 60 Zentimetern und einem Gewicht von etwa 20 Kilogramm erreicht ein ausgewachsenes Männchen die Größe eines mittelgroßen Hundes.",
+    "Luchse sind dämmerungs- und nachtaktive Einzelgänger, die ausgedehnte Reviere von oft mehr als 100 Quadratkilometern beanspruchen. Als Lauer- und Pirschjäger nähern sie sich ihrer Beute lautlos und überwältigen sie nach einem kurzen Sprint. Hauptbeute in Mitteleuropa ist das Reh; daneben werden auch Hasen, Füchse und Gämsen erbeutet.",
+    "Im 19. Jahrhundert wurde der Luchs in Deutschland durch intensive Bejagung ausgerottet. Erst nachdem in den 1980er-Jahren im benachbarten Böhmerwald in Tschechien Tiere ausgewildert worden waren, wanderten einzelne Luchse in den Bayerischen Wald ein. Weitere Auswilderungsprojekte folgten unter anderem im Harz und im Pfälzerwald.",
+    "Dennoch ist der Bestand in Deutschland nach wie vor sehr klein und gilt als stark gefährdet. Zu den größten Bedrohungen zählen der Straßenverkehr und illegale Tötungen. Zudem erschweren Autobahnen und Siedlungen die Ausbreitung, wodurch der genetische Austausch zwischen den Populationen eingeschränkt wird."
+  ]
+});

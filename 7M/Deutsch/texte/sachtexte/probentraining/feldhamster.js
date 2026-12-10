@@ -1,0 +1,13 @@
+D7Texte.add({
+  id: "sach-feldhamster", titel: "Der Feldhamster – ein seltener Bewohner unserer Felder", textsorte: "Sachtext", zug: "R7/M7",
+  modul: "Sachtexte und Informationen", unterthema: "Probentraining informierender Text: Überschrift und Einleitung für Leser der 4. Klasse", woerter: 251, schwierigkeit: "mittel",
+  lehrplan: "D7 2.1, 2.3, 3.1, 3.2", thema: "Der Feldhamster ist vom Aussterben bedroht", quelle: "Eigenständig für GRUMI erstellt.", lizenz: "eigener Text",
+  erstellung: "eigener Text für GRUMI (Tatsachen: etwa so groß wie ein Meerschweinchen, bis zu 500 g; brauner Rücken, weiße Flecken, schwarzer Bauch; Einzelgänger; Bau bis zu 2 m tief; Backentaschen, Wintervorrat; Winterschlaf etwa Oktober bis März mit Wachphasen; früher als Schädling bekämpft; seit 2020 weltweit vom Aussterben bedroht (IUCN); in Bayern vor allem in Unterfranken; Gefahren: schnelle Ernte und kahle Felder, Bebauung; Schutz: Getreidestreifen, Klee und Luzerne)", zeilennummern: true, probe: false,
+  absaetze: [
+    "Wer an einen Hamster denkt, denkt meist an ein kleines Haustier im Käfig. Doch bei uns lebt auch ein wilder Verwandter: der Feldhamster. Er ist größer als der Hamster im Käfig, etwa so groß wie ein Meerschweinchen, und wiegt bis zu 500 Gramm. Sein Rücken ist braun, an Kopf und Seiten hat er weiße Flecken. Ungewöhnlich ist sein Bauch: Er ist schwarz.",
+    "Der Feldhamster lebt allein in einem Bau unter der Erde. Die Gänge reichen bis zu zwei Meter tief. Im Sommer sammelt er Getreidekörner, Samen und Erbsen. Er stopft sie in seine Backentaschen und trägt sie in eine Vorratskammer. Davon lebt er im Winter: Von etwa Oktober bis März hält er Winterschlaf. Zwischendurch wacht er immer wieder auf und frisst von seinem Vorrat.",
+    "Früher gab es so viele Feldhamster, dass die Bauern sie als Schädlinge bekämpften. Heute ist der Feldhamster weltweit vom Aussterben bedroht. In Bayern lebt er vor allem in Unterfranken, zum Beispiel rund um Würzburg.",
+    "Dafür gibt es mehrere Gründe. Heute wird das Getreide mit großen Maschinen sehr schnell geerntet. Danach sind die Felder kahl: Der Hamster findet kein Futter mehr für seinen Wintervorrat und kein Versteck vor Füchsen und Greifvögeln. Außerdem werden auf vielen Feldern neue Straßen, Häuser und Gewerbegebiete gebaut.",
+    "Inzwischen helfen viele Landwirte mit. Sie lassen nach der Ernte Streifen mit Getreide stehen oder säen Pflanzen wie Klee und Luzerne, unter denen sich der Hamster verstecken kann. Naturschützer zählen die Baue und beraten die Bauern. So hoffen sie, dass der Feldhamster auf unseren Feldern überlebt."
+  ]
+});

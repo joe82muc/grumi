@@ -1,0 +1,13 @@
+D7Texte.add({
+  id: "sach-igel", titel: "Der Igel braucht unsere Hilfe", textsorte: "Sachtext", zug: "R7/M7",
+  modul: "Sachtexte und Informationen", unterthema: "Probentraining informierender Text: Mindmap erstellen, Meinung im Schluss", woerter: 292, schwierigkeit: "mittel",
+  lehrplan: "D7 2.1, 2.3, 3.1, 3.2", thema: "Der Igel ist in Gefahr", quelle: "Eigenständig für GRUMI erstellt.", lizenz: "eigener Text",
+  erstellung: "eigener Text für GRUMI (Tatsachen: seit Oktober 2024 auf der Roten Liste der Weltnaturschutzunion IUCN als „potenziell gefährdet“; bis zu 8000 Stacheln; etwa 1 kg; nachtaktiv; Käfer, Raupen, Regenwürmer, Schnecken; Winterschlaf etwa November bis März; Gefahren Straßenverkehr, aufgeräumte Gärten, Insektenmangel, Mähroboter in der Nacht; Igel vertragen keine Milch)", zeilennummern: true, probe: false,
+  absaetze: [
+    "Er ist klein, stachelig und schon seit Millionen von Jahren auf der Erde unterwegs: der Igel. Trotzdem wird es für ihn bei uns immer schwieriger. Seit 2024 steht er auf der Roten Liste der Weltnaturschutzunion. Dort gilt er als „potenziell gefährdet“. Das heißt: Wenn sich nichts ändert, könnte der Igel bald bedroht sein.",
+    "Auf seinem Rücken trägt ein erwachsener Igel bis zu 8 000 Stacheln. Bei Gefahr rollt er sich zu einer stacheligen Kugel zusammen. Kopf und Bauch sind dagegen mit weichem, braunem Fell bedeckt. Ein ausgewachsener Igel wiegt etwa ein Kilogramm.",
+    "Igel sind nachtaktiv. Tagsüber schlafen sie in einem Nest aus Laub, unter einer Hecke oder in einem Holzstapel. Nachts gehen sie auf Futtersuche und laufen dabei oft mehr als einen Kilometer weit. Sie fressen vor allem Käfer, Raupen, Regenwürmer und Schnecken. Im Herbst fressen sie sich ein Fettpolster an. Denn von etwa November bis März halten sie Winterschlaf. Dabei sinkt ihre Körpertemperatur auf wenige Grad, und das Herz schlägt nur noch ganz langsam.",
+    "Für den Igel lauern viele Gefahren. Jedes Jahr werden zahlreiche Igel auf Straßen überfahren. In vielen Gärten gibt es keine Hecken und keine Laubhaufen mehr, sondern nur Rasen, Zäune und Steine. Dort findet der Igel weder Futter noch ein Versteck. Weil Pflanzenschutzmittel viele Insekten töten, fehlt ihm außerdem Nahrung. Gefährlich sind auch Mähroboter, die nachts fahren: Der Igel flieht nicht, sondern rollt sich ein – und wird verletzt.",
+    "Jeder kann dem Igel helfen. Wer einen Garten hat, lässt eine wilde Ecke mit Laub und Ästen stehen. Eine Lücke im Zaun, etwa so groß wie eine Hand, verbindet die Gärten miteinander. Mähroboter sollten nur tagsüber fahren. An heißen Tagen hilft eine flache Schale mit Wasser. Milch dagegen darf man einem Igel nie geben – davon bekommt er Bauchschmerzen und Durchfall."
+  ]
+});

@@ -23,6 +23,8 @@
  * Freischalten: Die Lehrkraft schaltet je Klasse Themenbereiche oder einzelne Module frei (Verwaltung → Klasse →
  * Deutsch, Server /api/d7/freigabe). Ein Eintrag für das Modul geht vor dem Eintrag seines Themenbereichs; ohne
  * Eintrag ist ein Modul gesperrt. Das ist eine Lernsteuerung, kein Geheimnisschutz.
+ *   offen: true  = Modul ist gleich für alle Klassen offen (seit 10.12.2026, die Probentrainings S7 bis S10). Eine
+ *                  Sperre des Themenbereichs schließt es nicht; einzeln sperren kann die Lehrkraft es weiterhin.
  * Neues Modul: hier eintragen – dann steht es in Übersicht und Verwaltung.
  */
 (function (global) {
@@ -76,7 +78,21 @@
           tags: ["Diagramm lesen", "Tabelle", "Formular ausfüllen"] },
         { id: "sach-06", kz: "S6", titel: "Texte vergleichen", href: "sach_06.html", key: "grumi-d7-sach-06-v1", tab: "Vergleichen",
           text: "Zwei Texte, ein Thema: Was will der Text – informieren oder auffordern? Texte vergleichen, eine Radionachricht verstehen.",
-          tags: ["Absicht erkennen", "🎧 Hörtext: Nachricht", "👥 Tischduell"] }
+          tags: ["Absicht erkennen", "🎧 Hörtext: Nachricht", "👥 Tischduell"] },
+        // Probentraining „Einen informierenden Text schreiben“ (Wunsch der Lehrkraft vom 10.12.2026): vier kleine Module
+        // zur Probenvorbereitung mit eigenen Sachtexten (Igel, Feldhamster, Luchs) – gleich offen für alle Klassen
+        { id: "sach-07", kz: "S7", titel: "Probentraining: Eine Mindmap erstellen", href: "sach_07.html", key: "grumi-d7-sach-07-v1", tab: "Probe üben", offen: true,
+          text: "Sachtext und Grafik über den Igel lesen und die Informationen in einer Mindmap ordnen – mit Hilfen Schritt für Schritt.",
+          tags: ["🧠 Mindmap mit Hilfen", "📊 Grafik lesen", "📓 Heft-Eintrag"] },
+        { id: "sach-08", kz: "S8", titel: "Probentraining: Überschrift und Einleitung", href: "sach_08.html", key: "grumi-d7-sach-08-v1", tab: "Probe üben", offen: true,
+          text: "Für Kinder der 4. Klasse über den Feldhamster schreiben: eine Überschrift, die neugierig macht, und eine Einleitung, die zum Weiterlesen einlädt.",
+          tags: ["👀 für die 4. Klasse", "🏷️ Überschrift", "✨ KI korrigiert"] },
+        { id: "sach-09", kz: "S9", titel: "Probentraining: Einfach schreiben für die 4. Klasse", href: "sach_09.html", key: "grumi-d7-sach-09-v1", tab: "Probe üben", offen: true,
+          text: "Ein schwerer Sachtext über den Luchs wird leicht: kurze Sätze, schwierige Wörter erklären, Zahlen anschaulich machen – und der Inhalt bleibt richtig.",
+          tags: ["✂️ Sätze zerlegen", "💬 Wörter erklären", "✨ KI korrigiert"] },
+        { id: "sach-10", kz: "S10", titel: "Probentraining: Meine Meinung im Schluss", href: "sach_10.html", key: "grumi-d7-sach-10-v1", tab: "Probe üben", offen: true,
+          text: "Tatsache oder Meinung? Einen Schluss mit Zusammenfassung, eigener Meinung, Begründung und Tipp für die 4. Klasse schreiben.",
+          tags: ["⚖️ Tatsache oder Meinung", "💬 Ich finde …, weil …", "✨ KI korrigiert"] }
       ]
     },
     {
@@ -282,8 +298,10 @@
     // Extra-Module folgen nicht dem Themenbereich: Sie sind nur offen, wenn die Lehrkraft sie einzeln freischaltet
     if (modul.extra) return m === true;
     if (m === true || m === false) return m;
+    // Module mit offen: true sind gleich offen – nur ein Eintrag für das Modul selbst (oben) kann sie sperren
+    if (modul.offen) return true;
     if (t === true || t === false) return t;
-    return Boolean(modul.offen);
+    return false;
   }
 
   function liesSpeicher(klasse) {
