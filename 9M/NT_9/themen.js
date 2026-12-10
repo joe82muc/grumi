@@ -38,6 +38,9 @@ GrumiKursliste.bauen({
     // Probe 2 Radioaktivität (seit 09.12.2026): Module R1 bis R5, 50 Punkte, je Aufgabe 1 oder 2 Punkte, Animationen,
     // einfache offene Fragen – dieselben Aufgaben wie in 9R, M-Schlüssel; ohne Note 6 und ohne Beenden bei Verlassen/Kopieren
     "nt9m-radioaktivitaet2": "radioaktivitaet" },
+  // Proben, die nicht alle Module ihres Themenbereichs abdecken (seit 10.12.2026): Probe 2 Radioaktivität nur R1 bis R5,
+  // ohne R6 – so steht es in der Verwaltung bei „enthält“ (vorher stand dort auch R6)
+  probeInhalt: { "nt9m-radioaktivitaet2": ["ra-nachweis", "ra-strahlungsarten", "ra-halbwertszeit", "ra-c14", "ra-folgen"] },
   themen: [
     {
       id: "rohstoffe", nr: "01", titel: "Organische Rohstoffe", kurz: "Organische Rohstoffe", icon: "🛢️",
