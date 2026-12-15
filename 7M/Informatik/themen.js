@@ -87,7 +87,9 @@
     {
       id: "inkscape", nr: "04", titel: "Vektorgrafik mit Inkscape", kurz: "Inkscape", icon: "📐", zeit: "März bis April", pc: "Inkscape",
       text: "Grafiken aus Formen statt aus Pixeln: vergrößern ohne Unschärfe, Objekte und ihre Eigenschaften, ein eigenes Symbol.",
-      proben: [{ R: "inf7-p4-r", M: "inf7-p4-m" }],
+      // Probe 4b (15.12.2026): nur Einheit V1 „Raster oder Vektor?“, nur Ankreuzen und Zuordnen, mit Animationen;
+      // gleiche Aufgaben, 7R mit R-Schlüssel, 7M mit M-Schlüssel (siehe PROBE_INHALT unten)
+      proben: [{ R: "inf7-p4-r", M: "inf7-p4-m" }, { R: "inf7-p4b-r", M: "inf7-p4b-m" }],
       module: [
         { id: "raster-vektor", kz: "V1", titel: "Raster oder Vektor?", href: "raster-vektor.html", key: "grumi-i7-raster-vektor-v1",
           text: "Ein Foto wird beim Vergrößern unscharf, eine Vektorgrafik nicht. Du findest heraus, warum.",
@@ -152,7 +154,8 @@
   // PROBE_INHALT: Proben, die nicht genau die Module ihres Themenbereichs abdecken. Fehlt eine Probe hier, enthält sie
   // alle Module des Themenbereichs, bei dem sie steht (ohne Extra-Module). So steht in der Verwaltung bei jeder Probe,
   // welche Module die Kinder dafür brauchen.
-  var PROBE_INHALT = { "inf7-p1b-r": ["alltag", "sicher-gefaehrlich", "rechte"], "inf7-p1b-m": ["alltag", "sicher-gefaehrlich", "rechte"] };
+  var PROBE_INHALT = { "inf7-p1b-r": ["alltag", "sicher-gefaehrlich", "rechte"], "inf7-p1b-m": ["alltag", "sicher-gefaehrlich", "rechte"],
+    "inf7-p4b-r": ["raster-vektor"], "inf7-p4b-m": ["raster-vektor"] };
   function probeModule(testId) {
     var ids = PROBE_INHALT[testId], liste = [];
     THEMEN.forEach(function (t) {
