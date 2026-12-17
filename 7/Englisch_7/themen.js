@@ -289,7 +289,17 @@ GrumiKursliste.bauen({
       ]
     },
     {
-      id: "extras", nr: "05", titel: "Selbst testen", kurz: "Selbst testen", icon: "🎯",
+      id: "verben", nr: "05", titel: "Unregelmäßige Verben", kurz: "Irregular verbs", icon: "🔁",
+      text: "Die drei Formen der unregelmäßigen Verben üben – die Liste wie im Buch (S. 118–119).",
+      // Seit 17.12.2026, Wunsch der Lehrkraft: „gleich freischalten“ – offen: true = für alle Klassen sofort offen,
+      // sperren geht in der Verwaltung je Modul. Reines Training (keine Probe); Lernstand-Kennung e7-verben.
+      module: [
+        { id: "verben-trainer", kz: "X2", offen: true, titel: "Unregelmäßige Verben trainieren", href: "unregelmaessige-verben.html", art: "Wortschatz", ls: "e7-verben",
+          text: "56 Verben aus der Liste im Buch: 2. und 3. Form tippen, ankreuzen oder mit Karteikarten üben – in Runden zu 10 Verben." }
+      ]
+    },
+    {
+      id: "extras", nr: "06", titel: "Selbst testen", kurz: "Selbst testen", icon: "🎯",
       text: "Stelle dir einen eigenen Vokabeltest aus den Units zusammen.",
       module: [
         { id: "testgenerator", kz: "X1", titel: "Vokabeltest selbst zusammenstellen", href: "testgenerator.html", art: "Wortschatz",

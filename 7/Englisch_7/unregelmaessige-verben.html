@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unregelmäßige Verben &ndash; Englisch 7</title>
+<link rel="stylesheet" href="../../css/schriften.css">
+<link rel="stylesheet" href="../../css/exercise-shell.css">
+<style>
+  :root{
+    --uk-blue:#012169; --uk-blue-2:#15357f; --uk-red:#c8102e;
+    --accent:#1d6fe0; --accent-soft:#e8f0fd;
+    --ink:#101a2e; --muted:#5d6b84; --line:#dce4f0;
+    --card:#ffffff; --bg-1:#f3f6fc; --bg-2:#eef3fb;
+    --ok:#15803d; --ok-bg:#e9f8ee; --ok-line:#8fd6a8;
+    --bad:#c2340f; --bad-bg:#fdeeeb; --bad-line:#f3b5a6;
+    --book-green:#6a9a1f; --book-blue:#2f6fb5;
+    --shadow-s:0 2px 8px rgba(16,26,46,.06);
+    --shadow-m:0 10px 28px rgba(16,26,46,.10);
+    --shadow-l:0 18px 46px rgba(1,33,105,.16);
+    --r-s:10px; --r-m:14px; --r-l:20px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Source Sans 3",system-ui,"Segoe UI",sans-serif;
+    min-height:100vh;color:var(--ink);
+    background:
+      radial-gradient(circle at 10% 0%, #e2ecfc 0%, transparent 45%),
+      radial-gradient(circle at 92% 8%, #eef6e1 0%, transparent 38%),
+      linear-gradient(180deg,var(--bg-1),var(--bg-2));
+  }
+  .wrap{max-width:1000px;margin:0 auto;padding:1rem 1rem 3rem}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;overflow:hidden;color:#fff;border-radius:var(--r-l);
+    padding:1.4rem 1.4rem 1.5rem;box-shadow:var(--shadow-l);
+    background:linear-gradient(125deg,var(--uk-blue) 0%,var(--uk-blue-2) 55%,#25488f 100%);
+  }
+  .hero::after{
+    content:"";position:absolute;right:-60px;top:-70px;width:280px;height:280px;border-radius:50%;
+    background:radial-gradient(circle,rgba(140,190,60,.32) 0%,transparent 68%);pointer-events:none;
+  }
+  .hero-flag{display:inline-flex;gap:5px;margin-bottom:.55rem}
+  .hero-flag span{width:28px;height:7px;border-radius:99px}
+  .hero-flag .f1{background:#fff}.hero-flag .f2{background:var(--uk-red)}.hero-flag .f3{background:#fff}
+  .hero h1{font-size:clamp(1.5rem,4.8vw,2.3rem);line-height:1.1;letter-spacing:-.01em;font-weight:800}
+  .hero .sub{opacity:.92;margin-top:.45rem;font-size:.97rem;font-weight:500}
+  .hero-stats{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.95rem;position:relative;z-index:1}
+  .hero-chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:.3rem .8rem;font-size:.79rem;font-weight:700}
+
+  /* ---------- Panels ---------- */
+  .panel{margin-top:.95rem;background:var(--card);border:1px solid var(--line);border-radius:var(--r-l);padding:1.05rem;box-shadow:var(--shadow-m)}
+  .sec-label{display:flex;align-items:center;gap:.5rem;font-size:.71rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 .55rem}
+  .sec-label::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  .filter-row{display:flex;flex-wrap:wrap;gap:.4rem}
+  .filter-btn{
+    display:inline-flex;align-items:center;gap:.4rem;padding:.4rem .5rem .4rem .85rem;border:1.5px solid var(--line);border-radius:999px;
+    background:#fff;color:#2b3f63;font-size:.81rem;font-weight:700;cursor:pointer;font-family:inherit;transition:border-color .15s,background .15s,color .15s;
+  }
+  .filter-btn:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .filter-btn.active{background:var(--uk-blue);border-color:var(--uk-blue);color:#fff;box-shadow:0 4px 12px rgba(1,33,105,.28)}
+  .filter-btn .cnt{background:#eef2f9;color:#4a5a77;border-radius:999px;padding:.05rem .48rem;font-size:.72rem;font-weight:800;min-width:1.55rem;text-align:center}
+  .filter-btn.active .cnt{background:rgba(255,255,255,.22);color:#fff}
+
+  .controls{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:center;margin-top:.9rem}
+  .ctl{display:flex;flex-direction:column;gap:.3rem;align-items:center}
+  .ctl-cap{font-size:.67rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .pill-group{display:flex;background:#eef2f9;border-radius:999px;padding:3px;gap:2px}
+  .pill{padding:.42rem .9rem;border:none;border-radius:999px;background:transparent;color:#415272;font-weight:700;cursor:pointer;font-size:.81rem;font-family:inherit;white-space:nowrap}
+  .pill:hover{color:var(--uk-blue)}
+  .pill.active{background:#fff;color:var(--uk-blue);box-shadow:var(--shadow-s)}
+
+  /* ---------- Score ---------- */
+  .scorebar{display:flex;justify-content:center;gap:.6rem;margin:1rem auto .55rem;max-width:520px}
+  .score-box{flex:1;background:#f7f9fd;border:1px solid var(--line);border-radius:var(--r-m);padding:.55rem .35rem;text-align:center}
+  .score-box b{display:block;font-size:1.45rem;font-weight:800;line-height:1.1}
+  .score-box span{font-size:.72rem;font-weight:700;color:var(--muted);letter-spacing:.03em}
+  .score-box.ok b{color:var(--ok)} .score-box.bad b{color:var(--bad)}
+  .progress-wrap{max-width:520px;margin:0 auto 1.1rem;height:9px;background:#e4eaf4;border-radius:99px;overflow:hidden}
+  .progress-bar{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--uk-blue),var(--accent));transition:width .35s ease}
+
+  /* ---------- Karte ---------- */
+  .card{max-width:640px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:var(--r-l);padding:1.15rem;box-shadow:var(--shadow-m);animation:cardIn .28s ease}
+  @keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .card-top{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .tag{background:var(--accent-soft);color:var(--uk-blue);font-size:.71rem;padding:.25rem .65rem;border-radius:999px;font-weight:800;letter-spacing:.02em}
+  .dir-label{color:var(--muted);font-size:.76rem;font-weight:700;letter-spacing:.03em}
+
+  .question-word{text-align:center;color:var(--uk-blue);font-weight:800;line-height:1.18;font-size:clamp(1.6rem,5.4vw,2.4rem);margin-top:.9rem;overflow-wrap:break-word}
+  .phonetic{text-align:center;color:var(--muted);font-size:.92rem;margin-top:.2rem;min-height:1.2rem;font-weight:500}
+  .de-meaning{text-align:center;color:#3b4a66;font-weight:600;margin-top:.35rem;font-size:.98rem}
+
+  .form-fields{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1.1rem}
+  .form-field label,.mc-row h4,.sol-col small{display:block;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--book-blue);margin-bottom:.3rem}
+  .form-field input{padding:.85rem .95rem;border:1.5px solid var(--line);border-radius:var(--r-m);font-size:1.05rem;font-weight:700;color:var(--ink);font-family:inherit;width:100%}
+  .form-field input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+  .form-field input.correct{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok)}
+  .form-field input.wrong{background:var(--bad-bg);border-color:var(--bad-line);color:var(--bad);text-decoration:line-through}
+  .type-btns{display:flex;gap:.5rem;margin-top:.6rem}
+  .type-btns button{flex:1}
+
+  .mc-row{margin-top:1rem}
+  .choices{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+  .choice{padding:.75rem .4rem;background:#f7f9fd;border:1.5px solid var(--line);border-radius:var(--r-m);text-align:center;cursor:pointer;font-weight:700;color:#24344f;font-family:inherit;font-size:.95rem;transition:all .15s}
+  .choice:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft);transform:translateY(-1px)}
+  .choice:disabled{cursor:default}
+  .choice.correct{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok)}
+  .choice.wrong{background:var(--bad-bg);border-color:var(--bad-line);color:var(--bad)}
+
+  .solution{display:none;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:1rem}
+  .solution.show{display:grid}
+  .sol-col{background:#f7f9fd;border:1.5px solid var(--line);border-radius:var(--r-m);padding:.6rem .4rem;text-align:center}
+  .sol-col b{display:block;font-size:1.08rem;color:var(--uk-blue);overflow-wrap:anywhere}
+  .sol-col span{display:block;color:var(--muted);font-size:.8rem;margin-top:.1rem}
+  .sol-col.good{background:var(--ok-bg);border-color:var(--ok-line)}
+  .sol-col.bad{background:var(--bad-bg);border-color:var(--bad-line)}
+  .sol-col.bad b{color:var(--bad)}
+
+  .speak-btn{display:block;margin:.75rem auto .2rem;padding:.42rem 1.1rem;border:1.5px solid var(--line);background:#fff;border-radius:999px;color:var(--uk-blue);font-weight:700;cursor:pointer;font-family:inherit;font-size:.86rem}
+  .speak-btn:hover{background:var(--accent-soft);border-color:var(--accent)}
+
+  /* ---------- Karteikarten ---------- */
+  .flash{perspective:1200px;margin-top:1rem}
+  .flash-inner{position:relative;min-height:190px;transition:transform .5s cubic-bezier(.4,.1,.3,1);transform-style:preserve-3d;cursor:pointer}
+  .flash.flipped .flash-inner{transform:rotateY(180deg)}
+  .flash-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35rem;border-radius:var(--r-m);padding:1rem;text-align:center}
+  .flash-front{background:#f7f9fd;border:1.5px solid var(--line)}
+  .flash-back{background:var(--accent-soft);border:1.5px solid #c0d6f6;transform:rotateY(180deg)}
+  .flash-word{font-size:clamp(1.3rem,4.8vw,1.9rem);font-weight:800;color:var(--uk-blue);line-height:1.2}
+  .flash-hint{font-size:.74rem;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+  .flash-rate{display:flex;gap:.5rem;margin-top:.9rem}
+  .flash-rate button{flex:1}
+
+  .btn-primary{padding:.7rem 1.4rem;border:none;border-radius:999px;background:var(--uk-blue);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 5px 14px rgba(1,33,105,.28);font-family:inherit;font-size:.9rem}
+  .btn-primary:hover{background:var(--uk-blue-2)}
+  .btn-secondary{padding:.65rem 1.1rem;border:1.5px solid var(--line);border-radius:999px;background:#fff;color:var(--uk-blue);font-weight:700;cursor:pointer;font-family:inherit;font-size:.88rem}
+  .btn-secondary:hover{background:var(--accent-soft);border-color:var(--accent)}
+  .btn-good{border-color:var(--ok-line);color:var(--ok);background:var(--ok-bg)}
+  .btn-again{border-color:var(--bad-line);color:var(--bad);background:var(--bad-bg)}
+
+  .feedback{text-align:center;min-height:1.5rem;margin-top:.9rem;font-weight:700;font-size:.95rem}
+  .feedback.good{color:var(--ok)} .feedback.bad{color:var(--bad)} .feedback.warn{color:#8a5a00}
+  .btn-row{display:flex;justify-content:center;gap:.55rem;margin-top:.85rem;flex-wrap:wrap}
+
+  /* ---------- Ergebnis ---------- */
+  #result{display:none;text-align:center;padding:1.3rem .8rem}
+  #result h2{font-size:1.75rem;color:var(--uk-blue);font-weight:800}
+  .pct-ring{width:152px;height:152px;border-radius:50%;margin:1.1rem auto;display:flex;align-items:center;justify-content:center;background:conic-gradient(var(--accent) calc(var(--pct)*1%), #e4eaf4 0)}
+  .pct-inner{width:118px;height:118px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:1.85rem;font-weight:900;color:var(--uk-blue)}
+  .result-msg{color:var(--muted);margin-bottom:1.1rem;font-weight:600}
+  .hard-list{max-width:520px;margin:0 auto 1.2rem;text-align:left;background:#fff8f6;border:1px solid var(--bad-line);border-radius:var(--r-m);padding:.8rem .95rem}
+  .hard-list h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.07em;color:var(--bad);margin-bottom:.5rem}
+  .hard-list li{list-style:none;padding:.3rem 0;border-bottom:1px dashed #f0cfc6;font-size:.92rem}
+  .hard-list li:last-child{border-bottom:none}
+  .hard-list b{color:var(--uk-blue)}
+
+  /* ---------- Liste wie im Buch ---------- */
+  .list-toggle{display:block;margin:.4rem auto 0}
+  #booklist{display:none;margin-top:.9rem;overflow-x:auto}
+  .book-head{color:var(--book-green);font-weight:800;font-size:1.25rem;margin-bottom:.5rem}
+  .book-table{width:100%;border-collapse:collapse;font-size:.93rem;table-layout:fixed}
+  .book-table th:nth-child(-n+3){width:22%}
+  .book-table th:last-child{width:2.6rem}
+  .book-table td{overflow-wrap:anywhere}
+  .book-table th{color:var(--book-blue);text-align:left;font-weight:800;padding:.35rem .4rem;border-bottom:1.5px solid #9aa6b8}
+  .book-table td{padding:.38rem .4rem;border-bottom:1px solid #b7c0cd;vertical-align:top}
+  .book-table td .ph{color:#3b4a66;font-weight:400}
+  .book-table .wl-speak{border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;padding:.15rem .4rem;font-size:.85rem;line-height:1}
+  .book-table .wl-speak:hover{background:var(--accent-soft);border-color:var(--accent)}
+  .book-page{color:var(--muted);font-size:.78rem;text-align:right;padding-top:.3rem}
+  html.vx-ton-aus .wl-speak,html.vx-ton-aus #flash-speak{display:none!important}
+
+  @media(max-width:640px){
+    .choices{grid-template-columns:1fr 1fr}
+    .wrap{padding:.7rem .7rem 2.5rem}
+    .book-table{font-size:.85rem}
+    .book-table td,.book-table th{padding:.32rem .25rem}
+  }
+  @media(max-width:420px){
+    .form-fields{grid-template-columns:1fr}
+    .solution{grid-template-columns:1fr}
+  }
+</style>
+<script src="../../js/kurs-sperre.js" data-liste="themen.js"></script>
+</head>
+<body>
+<header class="ex-shell-header" aria-label="Seitennavigation">
+  <div class="ex-inner">
+    <a class="ex-brand" href="../../index.html" aria-label="Zur Startseite">
+      <img src="../../images_school/logo.png" alt="Logo der Grund- und Mittelschule">
+      <span class="ex-brand-text">
+        <span class="ex-brand-name">Grund- und Mittelschule am Sportpark</span>
+        <span class="ex-brand-sub">GRUMI Lernplattform &middot; Englisch 7</span>
+      </span>
+    </a>
+    <a class="ex-back" href="index.html#thema-verben">Zur&uuml;ck zur &Uuml;bersicht</a>
+  </div>
+</header>
+
+<nav class="ex-crumbs" aria-label="Pfad">
+  <a href="../../index.html">Start</a>
+  <a href="index.html">Englisch 7</a>
+  <span>Unregelm&auml;&szlig;ige Verben</span>
+</nav>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="hero-flag"><span class="f1"></span><span class="f2"></span><span class="f3"></span></div>
+    <h1>Unregelm&auml;&szlig;ige Verben</h1>
+    <p class="sub">List of irregular verbs &middot; wie im Buch S. 118&ndash;119 &middot; Englisch 7. Klasse</p>
+    <div class="hero-stats">
+      <span class="hero-chip" id="stat-verbs">56 Verben</span>
+      <span class="hero-chip">infinitive &middot; simple past &middot; past participle</span>
+      <span class="hero-chip">🔊 Aussprache</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="sec-label">Verben w&auml;hlen</div>
+    <div class="filter-row" id="filter-row"></div>
+
+    <div class="controls">
+      <div class="ctl">
+        <span class="ctl-cap">&Uuml;bungsart</span>
+        <div class="pill-group" id="mode-group">
+          <button class="pill active" data-mode="type" type="button">Tippen</button>
+          <button class="pill" data-mode="mc" type="button">Ankreuzen</button>
+          <button class="pill" data-mode="flash" type="button">Karteikarten</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <span class="ctl-cap">Runde</span>
+        <div class="pill-group" id="size-group">
+          <button class="pill active" data-size="10" type="button">10 Verben</button>
+          <button class="pill" data-size="0" type="button">alle</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="scorebar">
+      <div class="score-box ok"><b id="sc-right">0</b><span>Richtig</span></div>
+      <div class="score-box bad"><b id="sc-wrong">0</b><span>Falsch</span></div>
+      <div class="score-box"><b id="sc-left">0</b><span>&Uuml;brig</span></div>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="pbar"></div></div>
+
+    <div class="card" id="quiz-card">
+      <div class="card-top">
+        <span class="tag" id="count-tag">Verb 1 von 10</span>
+        <span class="dir-label" id="dir-label">Schreib die 2. und 3. Form</span>
+      </div>
+
+      <!-- Tippen / Ankreuzen -->
+      <div id="quiz-view">
+        <div class="question-word" id="qword">&ndash;</div>
+        <div class="phonetic" id="qpron"></div>
+        <div class="de-meaning" id="qde"></div>
+
+        <div id="type-area">
+          <div class="form-fields">
+            <div class="form-field">
+              <label for="in-past">simple past</label>
+              <input type="text" id="in-past" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="2. Form &hellip;">
+            </div>
+            <div class="form-field">
+              <label for="in-pp">past participle</label>
+              <input type="text" id="in-pp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="3. Form &hellip;">
+            </div>
+          </div>
+          <div class="type-btns">
+            <button class="btn-secondary" id="hint-btn" type="button">💡 Tipp</button>
+            <button class="btn-primary" id="check-btn" type="button">Pr&uuml;fen</button>
+          </div>
+        </div>
+
+        <div id="mc-area" style="display:none">
+          <div class="mc-row"><h4>simple past</h4><div class="choices" id="mc-past"></div></div>
+          <div class="mc-row"><h4>past participle</h4><div class="choices" id="mc-pp"></div></div>
+        </div>
+
+        <div class="solution" id="solution">
+          <div class="sol-col" id="sol-inf"><small>infinitive</small><b></b><span></span></div>
+          <div class="sol-col" id="sol-past"><small>simple past</small><b></b><span></span></div>
+          <div class="sol-col" id="sol-pp"><small>past participle</small><b></b><span></span></div>
+        </div>
+        <button class="speak-btn" id="speak-btn" type="button" style="display:none">🔊 alle drei Formen anh&ouml;ren</button>
+
+        <div class="feedback" id="feedback"></div>
+        <div class="btn-row">
+          <button class="btn-secondary" id="skip-btn" type="button">Wei&szlig; ich nicht</button>
+          <button class="btn-primary" id="next-btn" type="button" style="display:none">Weiter</button>
+        </div>
+      </div>
+
+      <!-- Karteikarten -->
+      <div id="flash-view" style="display:none">
+        <div class="flash" id="flash">
+          <div class="flash-inner" id="flash-inner">
+            <div class="flash-face flash-front">
+              <div class="flash-word" id="flash-q">&ndash;</div>
+              <div class="phonetic" id="flash-qp"></div>
+              <div class="de-meaning" id="flash-de"></div>
+              <div class="flash-hint">Zum Umdrehen tippen</div>
+            </div>
+            <div class="flash-face flash-back">
+              <div class="flash-word" id="flash-a">&ndash;</div>
+              <div class="phonetic" id="flash-ap"></div>
+              <div class="flash-hint">simple past &middot; past participle</div>
+            </div>
+          </div>
+        </div>
+        <div class="btn-row"><button class="speak-btn" id="flash-speak" type="button" style="margin:0">🔊 anh&ouml;ren</button></div>
+        <div class="flash-rate">
+          <button class="btn-secondary btn-again" id="flash-again" type="button">↺ Nochmal &uuml;ben</button>
+          <button class="btn-secondary btn-good" id="flash-known" type="button">✓ Gewusst</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="result">
+      <h2>Runde beendet 🇬🇧</h2>
+      <div class="pct-ring" id="pct-ring" style="--pct:0"><div class="pct-inner" id="pct-display">0%</div></div>
+      <p class="result-msg" id="result-msg"></p>
+      <div class="hard-list" id="hard-list" style="display:none">
+        <h3>Diese Verben nochmal anschauen</h3>
+        <ul id="hard-items"></ul>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" id="restart-btn" type="button">Neue Runde</button>
+        <button class="btn-secondary" id="retry-hard-btn" type="button" style="display:none">Nur die falschen nochmal</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="sec-label">Die Liste aus dem Buch</div>
+    <button class="btn-secondary list-toggle" id="list-toggle" type="button">📖 Liste anzeigen</button>
+    <div id="booklist"></div>
+  </section>
+</div>
+
+<footer class="ex-shell-footer">
+  <div class="ex-inner">
+    <div>
+      <div class="ex-footer-name">Grund- und Mittelschule Unterhaching am Sportpark</div>
+      <div class="ex-footer-sub">GRUMI Lernplattform &middot; Klasse 7</div>
+    </div>
+    <div class="ex-footer-links">
+      <a href="index.html">Englisch 7</a>
+      <a href="../../datenschutz.html">Datenschutz</a>
+      <a href="../../impressum.html">Impressum</a>
+      <a href="../../rechtliches.html">Rechtliches</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   Unregelmäßige Verben – Englisch 7
+   Quelle: „List of irregular verbs“ im Buch, S. 118–119 (1:1, gleiche Reihenfolge, Lautschrift und Deutsch wie dort)
+   [infinitive, Lautschrift, simple past, Lautschrift, past participle, Lautschrift, German]
+   ============================================================ */
+const LISTE = [
+  // ---------- S. 118 ----------
+  ["to be","biː","was, were","wɒz, wɜː","been","biːn","sein"],
+  ["to become","bɪˈkʌm","became","bɪˈkeɪm","become","bɪˈkʌm","werden"],
+  ["to begin","bɪˈɡɪn","began","bɪˈɡæn","begun","bɪˈɡʌn","beginnen; anfangen"],
+  ["to bring","brɪŋ","brought","brɔːt","brought","brɔːt","(mit)bringen"],
+  ["to build","bɪld","built","bɪlt","built","bɪlt","bauen"],
+  ["to buy","baɪ","bought","bɔːt","bought","bɔːt","kaufen"],
+  ["to catch","kætʃ","caught","kɔːt","caught","kɔːt","(ein)fangen; nehmen"],
+  ["to cost","kɒst","cost","kɒst","cost","kɒst","kosten"],
+  ["to choose","tʃuːz","chose","tʃəʊz","chosen","ˈtʃəʊzn","(aus)wählen"],
+  ["to do","duː","did","dɪd","done","dʌn","machen; tun"],
+  ["to drink","drɪŋk","drank","dræŋk","drunk","drʌŋk","trinken"],
+  ["to drive","draɪv","drove","drəʊv","driven","ˈdrɪvn","fahren; treiben"],
+  ["to eat","iːt","ate","eɪt","eaten","ˈiːtn","essen"],
+  ["to fall","fɔːl","fell","fel","fallen","ˈfɔːln","fallen"],
+  ["to feel","fiːl","felt","felt","felt","felt","(sich) (an)fühlen; empfinden; glauben"],
+  ["to fight","faɪt","fought","fɔːt","fought","fɔːt","kämpfen; (sich) streiten"],
+  ["to find","faɪnd","found","faʊnd","found","faʊnd","finden"],
+  ["to fly","flaɪ","flew","fluː","flown","fləʊn","fliegen"],
+  ["to forget","fəˈɡet","forgot","fəˈɡɒt","forgotten","fəˈɡɒtn","vergessen"],
+  ["to get","ɡet","got","ɡɒt","got","ɡɒt","bekommen; werden; kommen"],
+  ["to give","ɡɪv","gave","ɡeɪv","given","ˈɡɪvn","geben; schenken; halten"],
+  ["to go","ɡəʊ","went","went","gone","ɡɒn","gehen; fahren"],
+  ["to have","hæv","had","hæd","had","hæd","haben; besitzen"],
+  ["to hear","hɪə","heard","hɜːd","heard","hɜːd","hören"],
+  ["to hit","hɪt","hit","hɪt","hit","hɪt","schlagen; treffen"],
+  ["to hold","həʊld","held","held","held","held","(fest)halten"],
+  ["to hurt","hɜːt","hurt","hɜːt","hurt","hɜːt","verletzen; wehtun"],
+  ["to keep","kiːp","kept","kept","kept","kept","(be)halten; aufbewahren; belassen"],
+  ["to leave","liːv","left","left","left","left","(ver)lassen; abfahren; weggehen; vergessen; hinterlassen"],
+  ["to lose","luːz","lost","lɒst","lost","lɒst","verlieren"],
+  ["to make","meɪk","made","meɪd","made","meɪd","machen; tun; bilden"],
+  ["to mean","miːn","meant","ment","meant","ment","bedeuten; meinen"],
+  ["to meet","miːt","met","met","met","met","(sich) treffen"],
+  ["to put","pʊt","put","pʊt","put","pʊt","setzen; legen; stellen"],
+  // ---------- S. 119 ----------
+  ["to read","riːd","read","red","read","red","(vor)lesen"],
+  ["to ride","raɪd","rode","rəʊd","ridden","ˈrɪdn","fahren; reiten"],
+  ["to ring","rɪŋ","rang","ræŋ","rung","rʌŋ","klingeln"],
+  ["to run","rʌn","ran","ræn","run","rʌn","laufen; rennen"],
+  ["to say","seɪ","said","sed","said","sed","sagen; sprechen; nennen; nachsprechen"],
+  ["to see","siː","saw","sɔː","seen","siːn","sehen"],
+  ["to sell","sel","sold","səʊld","sold","səʊld","verkaufen"],
+  ["to sing","sɪŋ","sang","sæŋ","sung","sʌŋ","singen"],
+  ["to sit","sɪt","sat","sæt","sat","sæt","(sich) (hin)setzen; sitzen"],
+  ["to sleep","sliːp","slept","slept","slept","slept","schlafen"],
+  ["to spend","spend","spent","spent","spent","spent","verbringen; ausgeben"],
+  ["to stand","stænd","stood","stʊd","stood","stʊd","stehen; ertragen; ausstehen"],
+  ["to swing","swɪŋ","swung","swʌŋ","swung","swʌŋ","schwingen"],
+  ["to take","teɪk","took","tʊk","taken","ˈteɪkn","nehmen; (hin)bringen; dauern; brauchen"],
+  ["to tell","tel","told","təʊld","told","təʊld","erzählen; sagen"],
+  ["to think","θɪŋk","thought","θɔːt","thought","θɔːt","denken; glauben"],
+  ["to throw","θrəʊ","threw","θruː","thrown","θrəʊn","werfen"],
+  ["to understand","ˌʌndəˈstænd","understood","ˌʌndəˈstʊd","understood","ˌʌndəˈstʊd","verstehen"],
+  ["to wake up","ˌweɪk ˈʌp","woke up","ˌwəʊk ˈʌp","woken up","ˌwəʊkn ˈʌp","aufwachen; erwachen; aufwecken"],
+  ["to wear","weə","wore","wɔː","worn","wɔːn","anhaben; tragen"],
+  ["to win","wɪn","won","wʌn","won","wʌn","gewinnen"],
+  ["to write","raɪt","wrote","rəʊt","written","ˈrɪtn","schreiben"]
+];
+const SEITE_119 = 34;      // ab diesem Eintrag steht die Liste auf S. 119
+const GRUPPE = 14;         // vier Gruppen zu je 14 Verben in Buchreihenfolge
+
+const verbs = LISTE.map((r, i) => ({
+  inf: r[0], pInf: r[1], past: r[2], pPast: r[3], pp: r[4], pPp: r[5], de: r[6],
+  base: r[0].replace(/^to /, ""), gruppe: Math.floor(i / GRUPPE),
+  en: r[0] + " – " + r[2] + " – " + r[4]     // für Fehlerwörter und Lernstand
+}));
+const gruppen = [];
+for (let g = 0; g * GRUPPE < verbs.length; g++) {
+  const teil = verbs.slice(g * GRUPPE, (g + 1) * GRUPPE);
+  gruppen.push({ key: g, label: teil[0].inf + " – " + teil[teil.length - 1].inf, n: teil.length });
+}
+
+/* ---------- Zustand ---------- */
+let mode = "type", gruppe = "all", rundeGroesse = 10;
+let queue = [], current = null, right = 0, wrong = 0, answered = false, mistakes = [], rundeGesamt = 0, mcWahl = {};
+const $ = id => document.getElementById(id);
+const shuffle = a => { const c = [...a]; for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; };
+
+/* ---------- Antworten prüfen ---------- */
+function norm(s) {
+  return String(s || "").toLowerCase().replace(/[’`´]/g, "'").replace(/\s+/g, " ").trim().replace(/^to /, "").replace(/[.!]+$/, "");
+}
+/* Richtige Schreibweisen einer Form: „was, were“ -> was | were; „woke up“ -> woke up | woke */
+function varianten(form) {
+  const v = new Set();
+  form.split(/\s*,\s*/).forEach(f => { f = norm(f); v.add(f); if (/ up$/.test(f)) v.add(f.replace(/ up$/, "")); });
+  return v;
+}
+function formOk(eingabe, form) {
+  const teile = norm(eingabe).split(/\s*(?:,|\/|\bor\b|\band\b|\+)\s*/).filter(Boolean);
+  const ok = varianten(form);
+  return teile.length > 0 && teile.every(t => ok.has(t));
+}
+function abstand(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function knapp(eingabe, form) {
+  const e = norm(eingabe);
+  return e.length >= 3 && [...varianten(form)].some(f => abstand(e, f) === 1);
+}
+
+/* ---------- Falsche Antworten zum Ankreuzen (typische Fehler: goed, went statt gone …) ---------- */
+function regel(w) {
+  const t = w.split(" "), h = t[0];
+  let x;
+  if (h.length <= 2) x = h + "ed";
+  else if (/e$/.test(h)) x = h + "d";
+  else if (/[^aeiou]y$/.test(h)) x = h.slice(0, -1) + "ied";
+  else if (h.length <= 4 && /^[^aeiou]*[aeiou][^aeiouwxy]$/.test(h)) x = h + h.slice(-1) + "ed";
+  else x = h + "ed";
+  t[0] = x; return t.join(" ");
+}
+function en(w) { const t = w.split(" "); t[0] = t[0] + (/e$/.test(t[0]) ? "n" : "en"); return t.join(" "); }
+function ablenker(v, art) {
+  const richtig = v[art], b = v.base;
+  const pool = art === "past"
+    ? [v.pp, regel(b), b, regel(v.past.split(",")[0]), en(b), b + "s", b + "ing"]
+    : [v.past, regel(b), b, en(b), en(v.past.split(",")[0]), regel(v.pp), b + "s", b + "ing"];
+  const schon = new Set([norm(richtig)]), aus = [];
+  pool.forEach(p => { const n = norm(p); if (aus.length < 3 && !schon.has(n) && !varianten(richtig).has(n)) { schon.add(n); aus.push(p); } });
+  return aus;
+}
+
+/* ---------- Auswahl ---------- */
+function buildFilter() {
+  const row = $("filter-row");
+  row.innerHTML = "";
+  [{ key: "all", label: "Alle", n: verbs.length }, ...gruppen].forEach(g => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "filter-btn" + (g.key === gruppe ? " active" : "");
+    btn.innerHTML = "<span></span><span class=\"cnt\">" + g.n + "</span>";
+    btn.firstChild.textContent = g.label;
+    btn.addEventListener("click", () => {
+      gruppe = g.key;
+      row.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      restart();
+    });
+    row.appendChild(btn);
+  });
+  $("stat-verbs").textContent = verbs.length + " Verben";
+}
+function pillGroup(id, attr, set) {
+  $(id).addEventListener("click", e => {
+    const btn = e.target.closest(".pill"); if (!btn) return;
+    $(id).querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b === btn));
+    set(btn.dataset[attr]);
+    restart();
+  });
+}
+pillGroup("mode-group", "mode", v => { mode = v; });
+pillGroup("size-group", "size", v => { rundeGroesse = Number(v); });
+
+/* ---------- Runde ---------- */
+function restart(nurDiese) {
+  right = 0; wrong = 0; mistakes = [];
+  const eigene = nurDiese && nurDiese.length;
+  const quelle = eigene ? nurDiese : (gruppe === "all" ? verbs : verbs.filter(v => v.gruppe === gruppe));
+  queue = shuffle(quelle);
+  if (!eigene && rundeGroesse) queue = queue.slice(0, rundeGroesse);
+  rundeGesamt = queue.length;
+  $("result").style.display = "none";
+  $("quiz-card").style.display = "block";
+  document.querySelector(".progress-wrap").style.display = "block";
+  document.querySelector(".scorebar").style.display = "flex";
+  $("quiz-view").style.display = mode === "flash" ? "none" : "block";
+  $("flash-view").style.display = mode === "flash" ? "block" : "none";
+  $("type-area").style.display = mode === "type" ? "block" : "none";
+  $("mc-area").style.display = mode === "mc" ? "block" : "none";
+  $("dir-label").textContent = mode === "type" ? "Schreib die 2. und 3. Form" : mode === "mc" ? "Kreuze die 2. und 3. Form an" : "Weißt du die 2. und 3. Form?";
+  nextCard();
+}
+
+function nextCard() {
+  if (!queue.length) { showResult(); return; }
+  current = queue.pop();
+  answered = false; mcWahl = {};
+  $("count-tag").textContent = "Verb " + (rundeGesamt - queue.length) + " von " + rundeGesamt;
+  if (mode === "flash") {
+    $("flash").classList.remove("flipped");
+    $("flash-q").textContent = current.inf;
+    $("flash-qp").textContent = "[" + current.pInf + "]";
+    $("flash-de").textContent = current.de;
+    $("flash-a").textContent = current.past + " – " + current.pp;
+    $("flash-ap").textContent = "[" + current.pPast + "] – [" + current.pPp + "]";
+  } else {
+    $("qword").textContent = current.inf;
+    $("qpron").textContent = "[" + current.pInf + "]";
+    $("qde").textContent = current.de;
+    $("solution").classList.remove("show");
+    $("speak-btn").style.display = "none";
+    $("feedback").className = "feedback"; $("feedback").textContent = "";
+    $("skip-btn").style.display = ""; $("next-btn").style.display = "none";
+    if (mode === "type") {
+      ["in-past", "in-pp"].forEach(id => { const el = $(id); el.value = ""; el.className = ""; el.disabled = false; });
+      $("hint-btn").disabled = false; $("check-btn").disabled = false;
+      try { $("in-past").focus({ preventScroll: true }); } catch (e) {}
+    } else {
+      buildChoices("past"); buildChoices("pp");
+    }
+  }
+  updateScore();
+}
+
+/* ---------- Tippen ---------- */
+function checkType() {
+  if (answered || mode !== "type") return;
+  const a = $("in-past").value, b = $("in-pp").value;
+  if (!a.trim() || !b.trim()) {
+    $("feedback").className = "feedback warn";
+    $("feedback").textContent = "Schreib beide Formen – die 2. (simple past) und die 3. (past participle).";
+    (!a.trim() ? $("in-past") : $("in-pp")).focus();
+    return;
+  }
+  const okA = formOk(a, current.past), okB = formOk(b, current.pp);
+  $("in-past").className = okA ? "correct" : "wrong";
+  $("in-pp").className = okB ? "correct" : "wrong";
+  ["in-past", "in-pp"].forEach(id => { $(id).disabled = true; });
+  $("hint-btn").disabled = true; $("check-btn").disabled = true;
+  let extra = "";
+  if ((!okA && knapp(a, current.past)) || (!okB && knapp(b, current.pp))) extra = " Fast! Achte genau auf die Schreibweise.";
+  if (okA && current.past.indexOf(",") >= 0 && norm(a).indexOf(",") < 0) extra = " Merke dir beide: " + current.past + ".";
+  fertig(okA && okB, okA, okB, extra);
+}
+function showHint() {
+  if (answered) return;
+  const erst = f => f.split(",").map(x => x.trim().charAt(0) + "…").join(", ");
+  $("feedback").className = "feedback warn";
+  const zahl = f => f.replace(/,.*/, "").replace(/\s/g, "").length;
+  $("feedback").textContent = "💡 " + erst(current.past) + "   /   " + erst(current.pp) + "   (" + zahl(current.past) + " und " + zahl(current.pp) + " Buchstaben)";
+}
+$("check-btn").addEventListener("click", checkType);
+$("hint-btn").addEventListener("click", showHint);
+$("in-past").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("in-pp").focus(); } });
+$("in-pp").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); checkType(); } });
+
+/* ---------- Ankreuzen ---------- */
+function buildChoices(art) {
+  const box = $(art === "past" ? "mc-past" : "mc-pp");
+  box.innerHTML = "";
+  shuffle([current[art], ...ablenker(current, art)]).forEach(opt => {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "choice"; btn.textContent = opt;
+    btn.addEventListener("click", () => waehle(art, btn, opt));
+    box.appendChild(btn);
+  });
+}
+function waehle(art, btn, opt) {
+  if (answered || art in mcWahl) return;
+  const ok = opt === current[art];
+  mcWahl[art] = ok;
+  const box = btn.parentNode;
+  box.querySelectorAll(".choice").forEach(b => {
+    b.disabled = true;
+    if (b.textContent === current[art]) b.classList.add("correct");
+  });
+  if (!ok) btn.classList.add("wrong");
+  if ("past" in mcWahl && "pp" in mcWahl) fertig(mcWahl.past && mcWahl.pp, mcWahl.past, mcWahl.pp, "");
+}
+
+/* ---------- Auswertung ---------- */
+function fertig(ok, okPast, okPp, extra) {
+  answered = true;
+  if (ok) {
+    right++;
+    if (window.Lernstand) Lernstand.geloest("w" + verbs.indexOf(current));
+    if (window.VokabelExtras) VokabelExtras.richtig(current);
+    $("feedback").className = "feedback good";
+    $("feedback").textContent = "Richtig! 🎉" + extra;
+    speak();
+  } else {
+    falschGezaehlt();
+    $("feedback").className = "feedback bad";
+    $("feedback").textContent = (okPast === null ? "Kein Problem – merk dir die Formen." : "Nicht ganz – schau dir die Formen an.") + extra;
+  }
+  zeigeLoesung(okPast, okPp);
+  $("skip-btn").style.display = "none";
+  $("next-btn").style.display = "";
+  // Enter führt weiter: der Fokus geht auf „Weiter“ (die Enter-Taste beim Prüfen ist schon verbraucht: preventDefault)
+  try { $("next-btn").focus({ preventScroll: true }); } catch (e) {}
+  updateScore();
+}
+function falschGezaehlt() {
+  wrong++;
+  if (mistakes.indexOf(current) < 0) mistakes.push(current);
+  if (window.VokabelExtras) VokabelExtras.falsch(current);
+}
+function zeigeLoesung(okPast, okPp) {
+  const setz = (id, wort, laut, ok) => {
+    const el = $(id);
+    el.querySelector("b").textContent = wort;
+    el.querySelector("span").textContent = "[" + laut + "]";
+    el.className = "sol-col" + (ok === true ? " good" : ok === false ? " bad" : "");
+  };
+  setz("sol-inf", current.inf, current.pInf, undefined);
+  setz("sol-past", current.past, current.pPast, okPast === null ? false : okPast);
+  setz("sol-pp", current.pp, current.pPp, okPp === null ? false : okPp);
+  $("solution").classList.add("show");
+  $("speak-btn").style.display = "";
+}
+$("skip-btn").addEventListener("click", () => {
+  if (answered) return;
+  if (mode === "type") { ["in-past", "in-pp"].forEach(id => { $(id).disabled = true; }); $("hint-btn").disabled = true; $("check-btn").disabled = true; }
+  if (mode === "mc") document.querySelectorAll("#mc-area .choice").forEach(b => { b.disabled = true; if (b.textContent === current.past && b.parentNode.id === "mc-past" || b.textContent === current.pp && b.parentNode.id === "mc-pp") b.classList.add("correct"); });
+  fertig(false, null, null, "");
+});
+$("next-btn").addEventListener("click", nextCard);
+
+/* ---------- Karteikarten ---------- */
+$("flash-inner").addEventListener("click", () => $("flash").classList.toggle("flipped"));
+$("flash-known").addEventListener("click", () => { right++; if (window.VokabelExtras) VokabelExtras.richtig(current); nextCard(); });
+$("flash-again").addEventListener("click", () => { falschGezaehlt(); nextCard(); });
+$("flash-speak").addEventListener("click", speak);
+
+/* ---------- Stand ---------- */
+function updateScore() {
+  $("sc-right").textContent = right;
+  $("sc-wrong").textContent = wrong;
+  $("sc-left").textContent = queue.length;
+  $("pbar").style.width = (rundeGesamt ? (right + wrong) / rundeGesamt * 100 : 0) + "%";
+}
+function showResult() {
+  $("quiz-card").style.display = "none";
+  document.querySelector(".progress-wrap").style.display = "none";
+  document.querySelector(".scorebar").style.display = "none";
+  const total = (right + wrong) || 1;
+  const pct = Math.round(right / total * 100);
+  $("pct-display").textContent = pct + "%";
+  $("pct-ring").style.setProperty("--pct", pct);
+  const msg = pct >= 90 ? "Excellent! Fast alles richtig!"
+            : pct >= 70 ? "Well done! Das war schon sehr gut."
+            : pct >= 50 ? "Gut geübt – wiederhole die falschen Verben noch einmal."
+            : "Bleib dran – Übung macht den Meister!";
+  $("result-msg").textContent = msg + " (" + right + " von " + total + " richtig)";
+  const items = $("hard-items");
+  items.innerHTML = "";
+  mistakes.forEach(v => {
+    const li = document.createElement("li");
+    li.innerHTML = "<b></b> – <span></span>";
+    li.querySelector("b").textContent = v.en;
+    li.querySelector("span").textContent = v.de;
+    items.appendChild(li);
+  });
+  $("hard-list").style.display = mistakes.length ? "block" : "none";
+  $("retry-hard-btn").style.display = mistakes.length ? "" : "none";
+  $("result").style.display = "block";
+}
+$("restart-btn").addEventListener("click", () => restart());
+$("retry-hard-btn").addEventListener("click", () => restart(mistakes.slice()));
+
+/* ---------- Liste wie im Buch ---------- */
+let listeGebaut = false;
+$("list-toggle").addEventListener("click", () => {
+  const box = $("booklist"), offen = box.style.display === "block";
+  if (!offen && !listeGebaut) { buildBookList(); listeGebaut = true; }
+  box.style.display = offen ? "none" : "block";
+  $("list-toggle").textContent = offen ? "📖 Liste anzeigen" : "✕ Liste ausblenden";
+});
+function buildBookList() {
+  const box = $("booklist");
+  box.innerHTML = '<div class="book-head">List of irregular verbs</div>';
+  const zelle = (wort, laut) => { const td = document.createElement("td"); td.textContent = wort + " "; const s = document.createElement("span"); s.className = "ph"; s.textContent = "[" + laut + "]"; td.appendChild(s); return td; };
+  const tabelle = () => {
+    const t = document.createElement("table");
+    t.className = "book-table";
+    t.innerHTML = "<thead><tr><th>infinitive</th><th>simple past</th><th>past participle</th><th>German</th><th></th></tr></thead><tbody></tbody>";
+    return t;
+  };
+  [[0, SEITE_119, "118"], [SEITE_119, verbs.length, "119"]].forEach(([von, bis, seite]) => {
+    const t = tabelle(), body = t.querySelector("tbody");
+    verbs.slice(von, bis).forEach(v => {
+      const tr = document.createElement("tr");
+      tr.append(zelle(v.inf, v.pInf), zelle(v.past, v.pPast), zelle(v.pp, v.pPp));
+      const de = document.createElement("td"); de.textContent = v.de; tr.appendChild(de);
+      const td = document.createElement("td"), btn = document.createElement("button");
+      btn.type = "button"; btn.className = "wl-speak"; btn.textContent = "🔊"; btn.title = v.inf + " anhören";
+      btn.addEventListener("click", () => speakText(sprechText(v)));
+      td.appendChild(btn); tr.appendChild(td);
+      body.appendChild(tr);
+    });
+    box.appendChild(t);
+    const p = document.createElement("div"); p.className = "book-page"; p.textContent = "Buch S. " + seite;
+    box.appendChild(p);
+  });
+}
+
+/* ---------- Aussprache (Stimme wie in den Vokabeltrainern: js/vokabel-extras.js) ---------- */
+function sprechText(v) { return v.inf + ", " + v.past + ", " + v.pp; }
+function speakText(text) {
+  if (window.VokabelExtras) return VokabelExtras.sprechen(text).catch(() => {});
+  try {
+    const u = new SpeechSynthesisUtterance(text); u.lang = "en-GB"; u.rate = 0.9;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch (e) {}
+  return Promise.resolve();
+}
+function speak() { if (current) speakText(sprechText(current)); }
+$("speak-btn").addEventListener("click", speak);
+
+/* ---------- Tastatur ---------- */
+document.addEventListener("keydown", e => {
+  const tag = e.target && e.target.tagName;
+  if (tag === "INPUT" || tag === "BUTTON" || tag === "SELECT") return;
+  if (e.key === "Enter" && answered && mode !== "flash" && $("next-btn").style.display !== "none") { e.preventDefault(); nextCard(); }
+  if (e.key === " " && mode === "flash" && $("quiz-card").style.display !== "none") { e.preventDefault(); $("flash").classList.toggle("flipped"); }
+});
+
+buildFilter();
+restart();
+</script>
+<script src="../../js/vokabel-extras.js"></script>
+<script src="../../js/lernstand.js"></script>
+<script>
+/* Fehlerwörter, Stimmenwahl, Ton aus (js/vokabel-extras.js) und Lernstand mit Code (js/lernstand.js) wie in den Vokabeltrainern */
+if (window.VokabelExtras) VokabelExtras.init({
+  modul: "e7-verben", vocab: verbs, stimme: "en-GB-SoniaNeural",
+  ueben: function (liste) { restart(liste); },
+  anker: document.getElementById("filter-row")
+});
+if (window.Lernstand) Lernstand.seite({
+  kurs: "e7", bereich: "Vokabeln", bnr: 2, modul: "e7-verben", nr: 5, kurz: "Verben",
+  titel: "Unregelmäßige Verben", einheit: "Verben",
+  hinweis: "Ein Verb zählt, wenn du beim Tippen oder Ankreuzen beide Formen richtig hast.",
+  aufgaben: verbs.map(function (v, i) { return { id: "w" + i, teil: gruppen[v.gruppe].label, kurz: v.inf, text: v.en + " – " + v.de }; }),
+  anker: document.getElementById("filter-row"),
+  fehlerGeladen: function (f) { if (window.VokabelExtras) VokabelExtras.vomServer(f); }
+});
+</script>
+</body>
+</html>
