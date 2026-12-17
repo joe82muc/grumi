@@ -179,14 +179,16 @@
 
   /* ---------- Formular ausfüllen ---------- */
   // teil: { id, karte: "HTML mit den Angaben", kopf: "Anmeldung …", felder: [{ label, loesung: ["…"], platz, wahl: ["…"] }] }
+  // neutral: true (seit 17.12.2026) = kurze Eingaben ohne das Wort „Formular“, z. B. Werte aus einer Grafik ablesen wie in den Proben
   bauer.formular = (box, teil) => {
-    M.register(teil.id, box, "Formular ausfüllen: " + (teil.kopf || ""));
+    const N = Boolean(teil.neutral);
+    M.register(teil.id, box, (N ? "Eintragen: " : "Formular ausfüllen: ") + (teil.kopf || ""));
     const glatt = s => String(s || "").toLocaleLowerCase("de").replace(/ß/g, "ss").replace(/straße|strasse/g, "str.").replace(/\s+/g, " ").replace(/\s*\.\s*/g, ".").trim();
     box.innerHTML = (teil.karte ? `<div class="beispiel"><b class="kopf">Diese Angaben brauchst du</b>${teil.karte}</div>` : "") +
       `<div class="formular"><h4>${esc(teil.kopf || "Formular")}</h4>${teil.felder.map((f, i) => `<label class="f-zeile"><span>${esc(f.label)}</span>${f.wahl
         ? `<select data-f="${i}"><option value="">bitte wählen</option>${f.wahl.map(w => `<option>${esc(w)}</option>`).join("")}</select>`
         : `<input type="text" data-f="${i}" autocomplete="off" placeholder="${esc(f.platz || "")}">`}</label>`).join("")}</div>
-      <div class="row-btns"><button class="btn small check" type="button">Formular prüfen</button></div><div class="fb"></div>`;
+      <div class="row-btns"><button class="btn small check" type="button">${N ? "Prüfen" : "Formular prüfen"}</button></div><div class="fb"></div>`;
     const fb = $(".fb", box);
     $(".check", box).addEventListener("click", () => {
       let gut = 0, leer = 0;
@@ -198,7 +200,9 @@
       });
       const alle = gut === teil.felder.length;
       fb.className = "fb show " + (alle ? "ok" : "bad");
-      fb.textContent = alle ? "✅ Das Formular ist vollständig und richtig ausgefüllt." : `${gut} von ${teil.felder.length} Feldern stimmen.${leer ? " " + leer + " Feld" + (leer > 1 ? "er sind" : " ist") + " noch leer – in einem Formular bleibt nichts offen." : " Vergleiche die roten Felder genau mit den Angaben (Schreibweise, Reihenfolge, Punkte im Datum)."}`;
+      fb.textContent = N
+        ? (alle ? "✅ Alles richtig." : `${gut} von ${teil.felder.length} Feldern stimmen.${leer ? " " + leer + " Feld" + (leer > 1 ? "er sind" : " ist") + " noch leer." : " Schau bei den roten Feldern noch einmal genau hin."}`)
+        : alle ? "✅ Das Formular ist vollständig und richtig ausgefüllt." : `${gut} von ${teil.felder.length} Feldern stimmen.${leer ? " " + leer + " Feld" + (leer > 1 ? "er sind" : " ist") + " noch leer – in einem Formular bleibt nichts offen." : " Vergleiche die roten Felder genau mit den Angaben (Schreibweise, Reihenfolge, Punkte im Datum)."}`;
       if (alle) M.solve(teil.id);
     });
   };
@@ -491,13 +495,21 @@
   /* ---------- Texte mehrerer Schreibaufgaben am Stück zeigen ---------- */
   // teil: { aus: ["anrede", "arg1", "schluss"], leer: "Hinweis, solange noch nichts geschrieben ist" }
   // z. B. der ganze Leserbrief aus Anrede, Argumenten und Schluss. Keine Aufgabe – nur zum Ansehen und Vorlesen.
+  // zaehlen (seit 17.12.2026): { aus: ["einleitung", …], von: 150, bis: 200, was: "Einleitung, Hauptteil und Schluss" } –
+  // Wörter dieser Teile zusammen, grün ab „von“ (z. B. ¾ Seite von Hand wie in Probe 10)
   bauer.zusammen = (box, teil) => {
-    box.innerHTML = '<div class="kor-blatt" aria-live="polite"></div>';
-    const blatt = $(".kor-blatt", box);
+    const z = teil.zaehlen;
+    box.innerHTML = '<div class="kor-blatt" aria-live="polite"></div>' + (z ? '<p class="schreib-zahl zusammen-zahl" style="margin-top:8px"></p>' : "");
+    const blatt = $(".kor-blatt", box), zahl = $(".zusammen-zahl", box);
     const zeichne = () => {
       const texte = teil.aus.map(i => String(M.load("-" + i, "")).trim()).filter(Boolean);
       blatt.textContent = texte.join("\n\n") || teil.leer || "Hier erscheint dein Text, sobald du oben geschrieben hast.";
       blatt.classList.toggle("leer", !texte.length);
+      if (zahl) {
+        const n = z.aus.reduce((s, i) => s + woerter(M.load("-" + i, "")), 0);
+        zahl.textContent = (z.was || "Dein Text") + ": " + n + (n === 1 ? " Wort" : " Wörter") + " · Ziel: " + z.von + " bis " + z.bis + " Wörter";
+        zahl.classList.toggle("gut", n >= z.von);
+      }
     };
     zeichne();
     document.addEventListener("input", zeichne); document.addEventListener("d7-text", zeichne);

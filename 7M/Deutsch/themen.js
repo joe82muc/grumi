@@ -8,7 +8,8 @@
  *                     d7-p<nr>-r-a, -r-b, -m-a, -m-b (R7/M7, Variante A und Nachschreiber-Variante B) – außer
  *                     Probe 9 „Einen Aufruf schreiben“ (seit 06.11.2026): nur M7, nur d7-p9-m-a, zählt doppelt;
  *                     Probe 10 „Einen informierenden Text schreiben“ (seit 17.12.2026): d7-p10-r-a und -m-a mit denselben
- *                     Aufgaben (R- und M-Schlüssel nach dem Zug des Kindes), keine Variante B
+ *                     Aufgaben (R- und M-Schlüssel nach dem Zug des Kindes), keine Variante B; dazu d7-p10-m-c für M7
+ *                     mit denselben Aufgaben und R-Schlüssel
  *            lp     = Lernbereiche des LehrplanPLUS, zu denen der Themenbereich gehört
  *   Modul  = eine Seite in diesem Ordner
  *            id    = Kennung in der Freischaltung; der Lernstand heißt „d7-<id>“
@@ -94,7 +95,12 @@
           tags: ["✂️ Sätze zerlegen", "💬 Wörter erklären", "✨ KI korrigiert"] },
         { id: "sach-10", kz: "S10", titel: "Probentraining: Meine Meinung im Schluss", href: "sach_10.html", key: "grumi-d7-sach-10-v1", tab: "Probe üben", offen: true,
           text: "Tatsache oder Meinung? Einen Schluss mit Zusammenfassung, eigener Meinung, Begründung und Tipp für die 4. Klasse schreiben.",
-          tags: ["⚖️ Tatsache oder Meinung", "💬 Ich finde …, weil …", "✨ KI korrigiert"] }
+          tags: ["⚖️ Tatsache oder Meinung", "💬 Ich finde …, weil …", "✨ KI korrigiert"] },
+        // Seit 17.12.2026 (Wunsch der Lehrkraft: „modul wie die struktur dieser probe informierender text zum lernen. nur
+        // anderer text“): die neun Aufgaben von Probe 10 in derselben Reihenfolge, mit Weißstorch-Text, Hilfen und KI
+        { id: "sach-11", kz: "S11", titel: "Probentraining: Die ganze Probe üben", href: "sach_11.html", key: "grumi-d7-sach-11-v1", tab: "Probe üben", offen: true,
+          text: "Die Probe „Einen informierenden Text schreiben“ einmal ganz üben – mit denselben Aufgaben, aber über den Weißstorch: Informationen entnehmen, Mindmap, Text für die 5. Klasse mit Meinung im Schluss.",
+          tags: ["📝 wie in der Probe", "🧠 Mindmap", "✨ KI korrigiert"] }
       ]
     },
     {
@@ -273,8 +279,8 @@
     8: ["rs-01", "rs-02", "rs-03", "rs-04", "rs-05", "rs-06"],
     // Probe 9 (M7): Einen Aufruf schreiben – Krötenzaun, Schritt für Schritt (A11 Aufruf, A12 Probentraining Aufruf)
     9: ["arg-10", "arg-11"],
-    // Probe 10 (R7 und M7): Einen informierenden Text schreiben – Fledermäuse, für die 5. Klasse (Probentrainings S7 bis S10)
-    10: ["sach-07", "sach-08", "sach-09", "sach-10"]
+    // Probe 10 (R7 und M7): Einen informierenden Text schreiben – Fledermäuse, für die 5. Klasse (Probentrainings S7 bis S11)
+    10: ["sach-07", "sach-08", "sach-09", "sach-10", "sach-11"]
   };
   // testId: „d7-p3-m-a“ oder die Nummer der Probe
   function probeModule(testId) {

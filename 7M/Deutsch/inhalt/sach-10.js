@@ -83,5 +83,5 @@ D7Kit.seite({
       { art: "merke", kopf: "Bereit für die Probe", html: "<p>Du hast jetzt alle vier Schritte geübt: <b>Mindmap</b> – <b>Überschrift und Einleitung</b> – <b>einfach schreiben</b> – <b>Meinung im Schluss</b>. In der Probe gehst du genauso vor. Nimm dir am Anfang Zeit für die Mindmap: Dann schreibt sich der Text fast von selbst.</p>" }
     ] }
   ],
-  weiter: { href: "index.html#sachtexte", titel: "Zur Übersicht Deutsch 7", text: "Geschafft – du hast alle vier Probentrainings gemacht. Viel Erfolg bei der Probe!" }
+  weiter: { href: "sach_11.html", titel: "Probentraining 5: Die ganze Probe üben", text: "Geschafft – du hast alle vier Schritte geübt. Jetzt kannst du die ganze Probe einmal mit einem anderen Text ausprobieren." }
 });
