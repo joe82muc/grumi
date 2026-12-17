@@ -7,6 +7,7 @@
  * angemeldet, muss es ihn nicht noch einmal eintippen. Dieselbe Seite ist die Ansicht für die Eltern: drucken oder
  * als PDF speichern (im Druck stehen Namenszeile und Unterschriftsfeld).
  * Server: /api/proben/rueckgabe/meine | ansehen (proben-rueckgabe.js). Aussehen: 7M/Deutsch/probe.css.
+ * Notenschlüssel (seit 17.12.2026): unter dem Ergebnis, mit wie vielen Punkten es welche Note gibt – die Stufe des Kindes markiert.
  * Deutsch 7 bringt seine eigene Korrekturseite mit (7M/Deutsch/korrektur.html) – die Liste verweist dorthin.
  */
 (function () {
@@ -22,6 +23,17 @@
   const zahl = n => String(Math.round(Number(n) * 2) / 2).replace(".", ",");
   const datum = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }); };
   const fach = f => FACH[f] || f || "";
+  // Notenschlüssel in Punkten (seit 17.12.2026): k.schluessel = [{ note, von, bis }] vom Server, die Stufe mit den Punkten
+  // des Kindes ist markiert – dasselbe Aussehen wie Deutsch 7 (korrektur-ansicht.js, probe.css .k-schluessel)
+  const bereich = x => (x.von === x.bis ? zahl(x.von) : zahl(x.von) + "–<wbr>" + zahl(x.bis));
+  function schluessel(k) {
+    const s = Array.isArray(k.schluessel) ? k.schluessel : [];
+    if (!s.length || k.grade === "" || k.grade == null) return "";
+    const p = Number(k.score), ist = s.find(x => p <= x.von && p >= x.bis);
+    const zelle = (x, inhalt) => `<td${x === ist ? ' class="ist"' : ""}>${inhalt}</td>`;
+    return `<div class="k-schluessel"><div class="ks-kopf"><b>Notenschlüssel</b> <span>${zahl(s[0].von)} Punkte erreichbar</span></div>` +
+      `<table><tr><th>Note</th>${s.map(x => zelle(x, esc(x.note))).join("")}</tr><tr><th>Punkte</th>${s.map(x => zelle(x, bereich(x))).join("")}</tr></table></div>`;
+  }
   // Anmeldung dieses Tabs (die anderen Seiten schreiben sie; hier wird nur gelesen) oder die Anmeldung der Startseite
   function gemerkterCode() {
     try { const t = JSON.parse(sessionStorage.getItem("grumi-code-tab") || "null"); if (t && /^\d{3}$/.test(t.code) && Date.now() - t.zeit < 600000) return t.code; } catch (_e) {}
@@ -147,6 +159,7 @@
         <dl><dt>Klasse</dt><dd>${esc(k.klasse || "")}</dd><dt>Geschrieben am</dt><dd>${datum(k.datum)}</dd>${k.freigegebenAm ? `<dt>Zurückbekommen am</dt><dd>${datum(k.freigegebenAm)}</dd>` : ""}
         ${k.code ? `<dt>Schülerkennung</dt><dd>Code ${esc(k.code)}</dd>` : ""}${k.name ? `<dt>Name</dt><dd>${esc(k.name)}</dd>` : `<dt class="nur-druck">Name</dt><dd class="nur-druck">________________________________</dd>`}</dl></div>
       <div class="ergebnis"><span>Punkte</span><strong>${zahl(k.score)} / ${zahl(k.total)}</strong><span>${esc(k.percent)} %</span>${k.grade !== "" && k.grade != null ? `<span class="note">Note ${esc(k.grade)}</span>` : ""}</div></div>` +
+      schluessel(k) +
       (k.kommentar ? `<div class="k-lehrer" style="margin-top:14px"><div class="k-teil" style="margin-top:0"><span>Kommentar deiner Lehrkraft</span><p style="white-space:pre-line;margin:0">${esc(k.kommentar)}</p></div></div>` : "") +
       jeModul(k.aufgaben) +
       `<div id="k-aufgaben" style="margin-top:14px">` + (kurzeAufgaben(k.aufgaben) ? tabelle(k.aufgaben) : k.aufgaben.length ? k.aufgaben.map(a => {

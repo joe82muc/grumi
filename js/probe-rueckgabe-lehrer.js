@@ -23,6 +23,10 @@
  *   zeigt die Liste mit Uhrzeit, Art, Aufgabe und dem Text (js/probe-protokoll.js) – das gilt für alle Fächer, die den Text schicken.
  * - Weiterschreiben erlauben (seit 13.11.2026): je Abgabe ein Knopf – das Kind öffnet die Probe noch einmal, seine Antworten
  *   sind wieder da (/api/probe-weiter/erlauben, wie in der Verwaltung). Zurücknehmen geht ebenso.
+ * - Notenschlüssel (seit 17.12.2026, Wunsch der Lehrkraft: „mit wie vielen Punkten welche Note“): Der Stand der Rückgaben
+ *   bringt je Abgabe den Schlüssel in Punkten mit (Server rechnet ihn wie die Note der Probe, auch mit weniger gewerteten
+ *   Punkten bei Notenschutz). Er steht oben in der Leiste je Probe (mit „50 % = Note …“), bei jeder Abgabe (fett die Stufe
+ *   ihrer Punkte) und in der Elternansicht.
  * - ProbeRueckgabeLehrer.mitNamen(blob): trägt in die Export-Datei des Servers (CSV, Excel) die Namen aus der
  *   Namensliste dieses Browsers ein (js/export-namen.js) – der Server kennt nur Codes.
  * - Speicher-Hinweis: Die Abgaben liegen dauerhaft in der Datenbank der Proben (proben-speicher.js). Nur wenn der
@@ -88,6 +92,9 @@
       ".prl button{border:1.5px solid #cbd5e1;border-radius:999px;background:#fff;color:#1e293b;font:700 .76rem inherit;font-family:inherit;padding:.25rem .6rem;cursor:pointer;white-space:nowrap}" +
       ".prl button.haupt{background:#15803d;border-color:#15803d;color:#fff}.prl button[disabled]{opacity:.55;cursor:default}" +
       ".prl .stand{flex-basis:100%;font-size:.76rem;font-weight:800;color:#17633a}" +
+      ".prl .ns{flex-basis:100%;font-size:.74rem;color:#475569}.prl .ns b{color:#17633a;background:#dcfce7;border-radius:4px;padding:0 3px}" +
+      ".prl-leiste .prl-ns{flex-basis:100%;padding:.45rem .65rem;border:1px solid #cfe8d6;border-radius:10px;background:#fff;font-size:.8rem;color:#334155}" +
+      ".prl-leiste .prl-ns > div{margin-top:.25rem}.prl-leiste .prl-ns .neben{color:#64748b}" +
       ".prl-leiste{display:flex;flex-wrap:wrap;gap:.5rem .8rem;align-items:center;margin:.9rem 0 .6rem;padding:.7rem .9rem;border:1.5px solid #cfe8d6;border-radius:12px;background:#f3fbf5;font-size:.88rem}" +
       ".prl-leiste b{color:#17633a}.prl-leiste label{display:inline-flex;gap:.35rem;align-items:center;font-weight:700;margin:0}" +
       ".prl-leiste select{width:auto;font:inherit;font-weight:700;color:#17633a;padding:.3rem .5rem;border:1.5px solid #15803d;border-radius:8px;background:#fff;margin:0}" +
@@ -116,6 +123,38 @@
   }
   var schluessel = function (r) { return C.modul + "|" + r.id; };
   var eintrag = function (r) { return (STAND || {})[schluessel(r)] || null; };
+  // Notenschlüssel in Punkten je Abgabe (seit 17.12.2026, Wunsch der Lehrkraft: „mit wie vielen Punkten welche Note“):
+  // kommt mit dem Stand (/api/proben/rueckgabe/stand mit modul) – je Abgabe [{ note, von, bis }], passend zu ihren Punkten
+  // (z. B. weniger gewertete Punkte bei Notenschutz). Oben in der Leiste je Probe, bei jeder Abgabe und in der Elternansicht.
+  var NOTENSCHL = {};
+  function notenSchl(r) { var s = r ? NOTENSCHL[r.id] : null; return Array.isArray(s) && s.length ? s : null; }
+  function zahlP(n) { return String(Math.round(Number(n) * 2) / 2).replace(".", ","); }
+  function bereichP(x) { return x.von === x.bis ? zahlP(x.von) : zahlP(x.von) + "–" + zahlP(x.bis); }
+  function stufeVon(s, p) { p = Number(p); for (var i = 0; i < s.length; i++) if (p <= s[i].von && p >= s[i].bis) return s[i]; return null; }
+  // „Note 1: 40–37 · 2: 36,5–32,5 · …“ – fett die Stufe mit diesen Punkten
+  function notenSchlText(s, punkte) {
+    var ist = punkte === undefined || punkte === "" || punkte === null ? null : stufeVon(s, punkte);
+    return "Note " + s.map(function (x) { var t = esc(x.note + ": " + bereichP(x)); return x === ist ? "<b>" + t + "</b>" : t; }).join(" · ") + " P";
+  }
+  // Welche Note gibt es für die Hälfte der Punkte? (M-Schlüssel: 4, R-Schlüssel: 3)
+  function fuenfzig(s) { var h = s[0].von / 2, x = null; s.forEach(function (y) { if (y.von >= h) x = y; }); return x ? x.note : ""; }
+  function schluesselUebersicht(rows) {
+    var gruppen = {}, reihe = [];
+    rows.forEach(function (r) {
+      var s = notenSchl(r); if (!s) return;
+      var k = (r.testTitle || r.testId || "") + "|" + JSON.stringify(s);
+      if (!gruppen[k]) { gruppen[k] = { titel: r.testTitle || r.testId || "", s: s, n: 0 }; reihe.push(gruppen[k]); }
+      gruppen[k].n++;
+    });
+    if (!reihe.length) return "";
+    reihe.sort(function (a, b) { return a.titel.localeCompare(b.titel, "de") || b.s[0].von - a.s[0].von || b.n - a.n; });
+    var MAX = 8;
+    return '<div class="prl-ns"><b>🔑 Notenschlüssel</b>' + reihe.slice(0, MAX).map(function (g) {
+      var halb = fuenfzig(g.s);
+      return "<div>" + esc(g.titel) + ' <span class="neben">· ' + zahlP(g.s[0].von) + " Punkte" + (halb ? " · 50 % = Note " + halb : "") + " · " + g.n + (g.n === 1 ? " Abgabe" : " Abgaben") +
+        "</span><br>" + notenSchlText(g.s) + "</div>";
+    }).join("") + (reihe.length > MAX ? '<div class="neben">… und ' + (reihe.length - MAX) + " weitere – der Schlüssel steht auch bei jeder Abgabe.</div>" : "") + "</div>";
+  }
   var mitLoesung = function () { var h = doc.getElementById("prl-loesung"); return !h || h.checked; };
 
   /* ---------- Klassenfilter: nur die Abgaben einer Klasse ---------- */
@@ -188,7 +227,7 @@
     return {
       fach: C.fach || "", titel: r.testTitle || r.testId || "", klasse: r.className || "", code: r.code || "", name: name || "",
       datum: r.testDate || r.submittedAt || "", freigegebenAm: e ? e.freigegebenAm : "", kommentar: (e && e.kommentar) || r.kommentar || "",
-      score: r.score, total: r.total, percent: r.percent, grade: r.grade,
+      score: r.score, total: r.total, percent: r.percent, grade: r.grade, schluessel: notenSchl(r) || undefined,
       aufgaben: (r.details || []).map(function (d, i) {
         var max = typeof d.maxPoints === "number" ? d.maxPoints : 1, punkte = typeof d.points === "number" ? d.points : d.correct ? 1 : 0;
         var a = { nr: d.nr != null ? d.nr : i + 1, prompt: d.prompt || "", given: text(d.given, d.labels), points: punkte, max: max, comment: d.comment || "" };
@@ -240,6 +279,9 @@
     if (e) h += '<span class="stand" title="Das Kind findet die Probe 7 Tage lang auf seiner Startseite unter „Zurückbekommen“ – danach verschwindet sie dort von selbst">📤 zurückgegeben am ' + esc(datum(e.freigegebenAm)) +
       (e.geoeffnetAm ? " · geöffnet am " + esc(datum(e.geoeffnetAm)) : e.vorbei ? " · nicht geöffnet" : " · noch nicht geöffnet") +
       (e.vorbei ? " · beim Kind nicht mehr zu sehen (7 Tage um)" : e.sichtbarBis ? " · zu sehen bis " + esc(datum(e.sichtbarBis)) : "") + "</span>";
+    // Notenschlüssel dieser Abgabe (ihre erreichbaren Punkte), fett die Stufe mit ihren Punkten
+    var ns = notenSchl(r);
+    if (ns && r.grade !== "" && r.grade != null) h += '<span class="ns" title="Notenschlüssel dieser Abgabe: Note und Punktebereich – fett die Stufe mit ihren Punkten">🔑 Notenschlüssel (' + zahlP(ns[0].von) + " P): " + notenSchlText(ns, r.score) + "</span>";
     // Jede Antwort selbst werten – auch dann noch, wenn die Probe schon zurückgegeben ist (das Kind sieht den neuen Stand)
     if (WERTEN_ROUTE[C.modul] && (r.details || []).length) h += '<button type="button" data-prl="werten" title="Jede Antwort selbst als richtig oder falsch werten – auch nach der Rückgabe. Punkte und Note rechnen sich neu.">✏️ Punkte ändern</button>';
     h += '<button type="button" data-prl="druck" title="Korrigierte Probe mit Unterschriftsfeld – zum Mitgeben für die Eltern">🖨 Elternansicht</button>';
@@ -459,6 +501,7 @@
       '<button type="button" class="neben" id="prl-excel" title="Excel-Datei: je Probe und Klasse ein Blatt mit Thema, Klasse, Datum, Name und Note – Noten farbig, mit Notenspiegel und Schnitt">📊 Notenliste (Excel)</button>' +
       '<button type="button" class="neben" id="prl-alle-druck">🖨 Alle für die Eltern drucken</button>' +
       '<button type="button" id="prl-alle"' + (offen.length ? "" : " disabled") + ">📤 Alle zurückgeben</button>" +
+      schluesselUebersicht(rows) +
       "<p>Zurückgegebene Proben sehen die Kinder mit ihrem Code auf der Startseite unter „Zurückbekommen“: Antworten, Punkte, bei Fehlern die richtige Lösung – zum Ansehen und zum Drucken für die Eltern. " +
       "Die Elternansicht kannst du auch selbst drucken, einzeln oder für alle Abgaben der Liste (je Kind ein Blatt mit Unterschriftsfeld). " +
       "🔎 Probenmodus: Hat ein Kind die Probe verlassen oder etwas einfügen wollen, steht das mit Uhrzeit und Dauer bei seiner Abgabe. " +
@@ -518,7 +561,7 @@
   }
   var standZeit = 0;
   function standLaden() {
-    return post("stand", {}).then(function (d) { STAND = d.stand || {}; standZeit = Date.now(); }).catch(function () { STAND = STAND || {}; });
+    return post("stand", { modul: C.modul }).then(function (d) { STAND = d.stand || {}; if (d.schluessel) NOTENSCHL = d.schluessel; standZeit = Date.now(); }).catch(function () { STAND = STAND || {}; });
   }
 
   function speicherHinweis() {

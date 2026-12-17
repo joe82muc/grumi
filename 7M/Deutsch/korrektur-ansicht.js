@@ -16,6 +16,18 @@
   function ausbessern(k) { return Boolean((k && k.ausbessern) || (global.PROBEN_FACH && global.PROBEN_FACH.ausbessern)); }
   function zahl(n) { return String(Math.round(Number(n) * 2) / 2).replace(".", ","); }
   function datum(iso) { var d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }); }
+  // Notenschlüssel in Punkten (seit 17.12.2026): s = [{ note, von, bis }] vom Server; die Stufe mit diesen Punkten ist markiert.
+  // Auch für die Lehrerseite (proben-lehrer.js): je Fassung (ohne Punkte) und je Abgabe.
+  function bereich(x) { return x.von === x.bis ? zahl(x.von) : zahl(x.von) + "–<wbr>" + zahl(x.bis); }
+  function schluessel(s, punkte, titel) {
+    if (!Array.isArray(s) || !s.length) return "";
+    var p = punkte === "" || punkte == null ? NaN : Number(punkte);
+    var ist = isNaN(p) ? null : s.filter(function (x) { return p <= x.von && p >= x.bis; })[0];
+    var zelle = function (x, inhalt) { return "<td" + (x === ist ? ' class="ist"' : "") + ">" + inhalt + "</td>"; };
+    return '<div class="k-schluessel"><div class="ks-kopf"><b>' + esc(titel || "Notenschlüssel") + "</b> <span>" + zahl(s[0].von) + " Punkte erreichbar</span></div>" +
+      "<table><tr><th>Note</th>" + s.map(function (x) { return zelle(x, x.note); }).join("") + "</tr>" +
+      "<tr><th>Punkte</th>" + s.map(function (x) { return zelle(x, bereich(x)); }).join("") + "</tr></table></div>";
+  }
   function teil(titel, inhalt, klasse) { return inhalt ? '<div class="k-teil"><span>' + titel + '</span><div class="' + (klasse || "") + '">' + inhalt + "</div></div>" : ""; }
   function p(text) { return "<p>" + esc(text) + "</p>"; }
 
@@ -131,10 +143,11 @@
       "<dl><dt>Klasse</dt><dd>" + esc(k.klasse || "") + " (" + klasse + ")</dd><dt>Variante</dt><dd>" + esc(k.variante) + (k.variante === "B" ? " (Nachschreiber)" : "") + "</dd>" +
       "<dt>Geschrieben am</dt><dd>" + datum(k.datum) + "</dd><dt>Schülerkennung</dt><dd>Code " + esc(k.code) + '</dd><dt class="nur-druck">Name</dt><dd class="nur-druck">________________________________</dd></dl></div>' +
       '<div class="ergebnis"><span>Punkte</span><strong>' + zahl(k.score) + " / " + zahl(k.total) + "</strong><span>" + k.percent + " %</span>" + (k.grade ? '<span class="note">Note ' + esc(k.grade) + "</span>" : "") + "</div></div>" +
+      (k.grade ? schluessel(k.schluessel, k.score) : "") +
       (k.lehrerKommentar ? '<div class="k-lehrer" style="margin-top:14px"><div class="k-teil" style="margin-top:0"><span>Kommentar deiner Lehrkraft</span><p style="white-space:pre-line;margin:0">' + esc(k.lehrerKommentar) + "</p></div></div>" : "") +
       '<div id="k-aufgaben" style="margin-top:14px">' + k.aufgaben.map(function (a) { return aufgabe(a, k.texte || []); }).join("") + "</div>" +
       '<div class="unterschrift"><div>Datum, Unterschrift einer/eines Erziehungsberechtigten</div><div>Das nehme ich mir für das nächste Mal vor:</div></div>';
   }
 
-  global.D7Korrektur = { html: html, zahl: zahl, datum: datum, MARKEN: MARKEN, markiert: markiert, markenListe: markenListe, markenGueltig: markenGueltig };
+  global.D7Korrektur = { html: html, schluessel: schluessel, zahl: zahl, datum: datum, MARKEN: MARKEN, markiert: markiert, markenListe: markenListe, markenGueltig: markenGueltig };
 })(window);

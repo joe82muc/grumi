@@ -142,7 +142,7 @@
     const nr = Number($("filter-nr").value) || 0;
     const liste = tests.filter(t => !nr || t.nr === nr).sort((a, b) => a.nr - b.nr || a.zug.localeCompare(b.zug) || a.variante.localeCompare(b.variante));
     $("unlock-list").innerHTML = liste.length ? `<table class="l-uebersicht"><thead><tr><th>Probe</th><th>Klasse</th><th>Variante</th><th>Umfang</th><th>Für die Kinder</th><th></th></tr></thead><tbody>${liste.map(t => `<tr style="cursor:default">
-      <td><b>${esc(t.title)}</b></td><td>${klasseVon(t)}</td><td>${t.variante}${t.eigen ? " · für alle (auch wer Probe " + t.nr + " schon geschrieben hat)" : t.variante === "B" ? " · Nachschreiber" : ""}</td><td>${t.itemCount} Aufgaben · ${t.maxPoints} Punkte · ${t.minutes} min${t.notenzug ? ` · <b>Notenschlüssel ${t.notenzug}</b> (50 % = Note ${t.notenzug === "R" ? 3 : 4})` : ""}${t.wegSekunden === 0 ? " · ohne 1-Minuten-Regel (Verlassen wird nur festgehalten)" : ""}</td>
+      <td><b>${esc(t.title)}</b></td><td>${klasseVon(t)}</td><td>${t.variante}${t.eigen ? " · für alle (auch wer Probe " + t.nr + " schon geschrieben hat)" : t.variante === "B" ? " · Nachschreiber" : ""}</td><td>${t.itemCount} Aufgaben · ${t.maxPoints} Punkte · ${t.minutes} min${t.notenzug ? ` · <b>Notenschlüssel ${t.notenzug}</b> (50 % = Note ${t.notenzug === "R" ? 3 : 4})` : ""}${t.wegSekunden === 0 ? " · ohne 1-Minuten-Regel (Verlassen wird nur festgehalten)" : ""}${schluesselZeile(t.schluessel)}</td>
       <td><label style="display:inline-flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" data-unlock="${esc(t.id)}" ${t.unlocked ? "checked" : ""}> <span class="stand ${t.unlocked ? "offen" : "zu"}">${t.unlocked ? "offen" : "gesperrt"}</span></label></td>
       <td><button class="btn klein secondary" type="button" data-ansehen="${esc(t.id)}">👁 Probe mit Lösungen</button></td></tr>`).join("")}</tbody></table>
       <div class="l-einfuegen">${[...new Set(liste.map(t => t.nr))].map(n => { const wert = (liste.find(t => t.nr === n) || {}).einfuegen || "sperren";
@@ -229,6 +229,10 @@
       ${s.length ? `<h4>Auffällig große Texteingaben: ${s.length}</h4><ul>${s.map(x => `<li>${uhr(x.zeit)} – ${x.woerter} neue Wörter in höchstens ${x.sekunden} Sekunden (${x.vorher} → ${x.nachher} Wörter)</li>`).join("")}</ul>` : ""}
       <p class="l-quelle">Festgehalten werden nur technische Ereignisse des Browsers. Welche Seite oder App geöffnet war, lässt sich nicht erkennen. Seit 24.11.2026 steht bei Kopier- und Einfügeversuchen auch der Text da (höchstens 300 Zeichen). Nichts davon ändert Punkte oder Note – was die Vorgänge bedeuten, entscheidest du.</p></details>`;
   }
+  // Notenschlüssel in Punkten (seit 17.12.2026): je Fassung als Zeile im Freischalten, je Abgabe als Kasten (D7Korrektur.schluessel)
+  const bereich = x => (x.von === x.bis ? zahl(x.von) : zahl(x.von) + "–" + zahl(x.bis));
+  const schluesselZeile = s => (Array.isArray(s) && s.length ? `<br><span class="l-quelle" title="Notenschlüssel: Note und Punktebereich">🔑 Note ${s.map(x => esc(x.note) + ": " + bereich(x)).join(" · ")} P</span>` : "");
+  const schluesselKasten = r => (r.grade === "" || !window.D7Korrektur || !D7Korrektur.schluessel ? "" : D7Korrektur.schluessel(r.schluessel, r.score, "Notenschlüssel dieser Abgabe"));
   function kopfZahlen(r) {
     return `<strong>${zahl(r.score)} / ${zahl(r.total)}</strong><span>${r.percent} %${r.grade === "" ? "" : " · Note " + r.grade}</span>` + (r.total < r.gesamtOhneSchutz ? `<span style="font-size:.8rem">gewertet: ${zahl(r.total)} von ${zahl(r.gesamtOhneSchutz)} Punkten</span>` : "");
   }
@@ -240,6 +244,7 @@
       <div class="l-kopf"><div><div class="eyebrow">${esc(r.testTitle)} · Variante ${r.variante}</div><h2 style="margin:2px 0">${esc(wer(r))}</h2>
         <span class="l-quelle">Klasse ${esc(r.className)} · abgegeben ${zeit(r.submittedAt)}${r.verlassen ? " · " + r.verlassen + "× die Probe verlassen" : ""}${r.nachSperre ? " · nach dem Sperren abgegeben" : ""}${zeitText(r)}</span><br><span data-stand>${standText(r)}</span></div>
         <div class="ergebnis" data-ergebnis>${kopfZahlen(r)}</div></div>
+      <div data-schluessel style="margin:-4px 0 12px">${schluesselKasten(r)}</div>
       <div class="l-schalter">${r.lrs ? "<span>🛡 <b>Notenschutz (LRS)</b> ist für diesen Code eingetragen: Rechtschreibung wird nicht gewertet.</span>" : ""}
         <label><input type="checkbox" data-ein="rsWerten" ${r.rsWerten ? "checked" : ""}> Rechtschreibung werten</label>
         <label><input type="checkbox" data-ein="zsWerten" ${r.zsWerten ? "checked" : ""}> Zeichensetzung werten</label>
@@ -274,6 +279,7 @@
   function auffrischen(r, nr, text) {
     const box = $("abgabe").querySelector(".l-abgabe"); if (!box || box.dataset.id !== r.id) return;
     box.querySelector("[data-ergebnis]").innerHTML = kopfZahlen(r);
+    box.querySelector("[data-schluessel]").innerHTML = schluesselKasten(r);
     box.querySelector("[data-stand]").innerHTML = standText(r);
     r.details.forEach(d => {
       const a = box.querySelector(`.l-aufgabe[data-nr="${d.nr}"]`); if (!a) return;
