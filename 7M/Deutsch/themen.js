@@ -6,7 +6,9 @@
  *   Thema  = Themenbereich (Erzählen, Sachtexte, Argumentieren, Literatur und Medien, Grammatik, Rechtschreibung)
  *            proben = Nummern der Proben dieses Bereichs (1 bis 9). Jede Probe gibt es auf dem Server viermal:
  *                     d7-p<nr>-r-a, -r-b, -m-a, -m-b (R7/M7, Variante A und Nachschreiber-Variante B) – außer
- *                     Probe 9 „Einen Aufruf schreiben“ (seit 06.11.2026): nur M7, nur d7-p9-m-a, zählt doppelt
+ *                     Probe 9 „Einen Aufruf schreiben“ (seit 06.11.2026): nur M7, nur d7-p9-m-a, zählt doppelt;
+ *                     Probe 10 „Einen informierenden Text schreiben“ (seit 17.12.2026): d7-p10-r-a und -m-a mit denselben
+ *                     Aufgaben (R- und M-Schlüssel nach dem Zug des Kindes), keine Variante B
  *            lp     = Lernbereiche des LehrplanPLUS, zu denen der Themenbereich gehört
  *   Modul  = eine Seite in diesem Ordner
  *            id    = Kennung in der Freischaltung; der Lernstand heißt „d7-<id>“
@@ -57,7 +59,7 @@
       ]
     },
     {
-      id: "sachtexte", nr: "02", titel: "Sachtexte und Informationen", kurz: "Sachtexte", icon: "🔎", proben: [2, 3],
+      id: "sachtexte", nr: "02", titel: "Sachtexte und Informationen", kurz: "Sachtexte", icon: "🔎", proben: [2, 3, 10],
       lp: "Lesen – mit Texten und weiteren Medien umgehen (D7 2.1, 2.3) · Schreiben (D7 3.2)",
       text: "Texte gezielt lesen, Wichtiges finden, Aussagen mit Zeilenangaben belegen, zusammenfassen und Diagramme, Tabellen und Formulare verstehen.",
       module: [
@@ -270,7 +272,9 @@
     7: ["gr-04", "gr-05", "gr-06", "gr-07"],
     8: ["rs-01", "rs-02", "rs-03", "rs-04", "rs-05", "rs-06"],
     // Probe 9 (M7): Einen Aufruf schreiben – Krötenzaun, Schritt für Schritt (A11 Aufruf, A12 Probentraining Aufruf)
-    9: ["arg-10", "arg-11"]
+    9: ["arg-10", "arg-11"],
+    // Probe 10 (R7 und M7): Einen informierenden Text schreiben – Fledermäuse, für die 5. Klasse (Probentrainings S7 bis S10)
+    10: ["sach-07", "sach-08", "sach-09", "sach-10"]
   };
   // testId: „d7-p3-m-a“ oder die Nummer der Probe
   function probeModule(testId) {

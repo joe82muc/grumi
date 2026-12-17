@@ -117,7 +117,8 @@
       h += `<label class="teil-feld${einzeln ? " einzeln" : ""}"><span>${esc(label)}${hilfe ? `<small>${esc(hilfe)}</small>` : ""}</span><textarea data-teil="${j}" rows="2" maxlength="${max}" aria-label="${esc(teilName(t))} (Aufgabe ${item.nr})"></textarea></label>`;
     });
     if (gruppe) h += "</fieldset>";
-    return `<div class="teile">${h}</div>`;
+    // Wortzähler über alle Felder, wenn die Aufgabe eine Mindestzahl an Wörtern hat (seit 17.12.2026: Probe 10, Hauptteil in Absätzen)
+    return `<div class="teile">${h}</div>` + (item.minWoerter ? `<div class="zaehler" data-zaehler-teile data-min="${item.minWoerter}">0 Wörter · mindestens ${item.minWoerter}</div>` : "");
   }
   function teileText(item, el) {
     const werte = [...el.querySelectorAll("textarea[data-teil]")].map(t => t.value.trim());
@@ -360,7 +361,10 @@
   $("questions").addEventListener("input", e => { const z = e.target.matches && e.target.matches("textarea.lang") ? e.target.nextElementSibling : null; if (z && z.hasAttribute("data-zaehler")) zaehle(e.target, z); });
   // Felder je Teil wachsen mit dem Text mit (sonst verschwindet eine längere Antwort oben im Feld)
   const wachse = ta => { ta.style.height = "auto"; ta.style.height = Math.max(64, ta.scrollHeight + 3) + "px"; };
-  $("questions").addEventListener("input", e => { if (e.target.matches && e.target.matches("textarea[data-teil]")) wachse(e.target); });
+  const zaehleTeile = sec => { const z = sec && sec.querySelector("[data-zaehler-teile]"); if (!z) return;
+    const n = [...sec.querySelectorAll("textarea[data-teil]")].reduce((s, ta) => s + woerter(ta.value), 0), min = Number(z.dataset.min) || 0;
+    z.textContent = n + (n === 1 ? " Wort" : " Wörter") + " · mindestens " + min; z.classList.toggle("gut", n >= min); };
+  $("questions").addEventListener("input", e => { if (e.target.matches && e.target.matches("textarea[data-teil]")) { wachse(e.target); zaehleTeile(e.target.closest(".frage")); } });
   $("questions").addEventListener("click", e => { const b = e.target.closest("[data-zutext]"); if (b) zeigeText(b.dataset.zutext); });
   $("text-auf").addEventListener("click", () => { document.body.classList.add("text-offen"); D7Lesetext.einpassen($("lesespalte")); });
   $("text-zu").addEventListener("click", () => document.body.classList.remove("text-offen"));
