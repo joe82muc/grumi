@@ -24,6 +24,8 @@ GrumiKursliste.bauen({
   probeInhalt: {
     "e7m-u1-gp1": ["u1-g1"], "e7r-u1-gp1": ["u1-g1"], "e7m-u1-gp2": ["u1-g2", "u1-g3", "u1-g4"], "e7r-u1-gp2": ["u1-g2", "u1-g3", "u1-g4"],
     "e7m-u2-gp1": ["u2-g5", "u2-g6"], "e7r-u2-gp1": ["u2-g5", "u2-g6"],
+    // Probe 7M Unit 2 (17.12.2026): 15 unregelmäßige Verben als Tabelle wie im Buch + 15 Vokabeln bis „time of year“
+    "e7m-u2-probe1": ["u2-vokabeln", "verben-trainer"],
     "e7m-u2-gp2": ["u2-g7", "u2-pp-sp"], "e7r-u2-gp2": ["u2-g7", "u2-pp-sp"],
     "e7m-u3-gp1": ["u3-g8"], "e7r-u3-gp1": ["u3-g8"], "e7m-u3-gp2": ["u3-g9"], "e7r-u3-gp2": ["u3-g9"],
     "e7m-u4-gp1": ["u4-g10"], "e7r-u4-gp1": ["u4-g10"], "e7m-u4-gp2": ["u4-g11"], "e7r-u4-gp2": ["u4-g11"]

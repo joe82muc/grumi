@@ -100,6 +100,36 @@
   .edits-left{font-size:.74rem;color:var(--muted);margin-top:.3rem;font-weight:600}
   .edits-left.none{color:var(--bad)}
 
+  /* ---- Teile A/B und unregelmäßige Verben als Tabelle wie im Buch (seit 17.12.2026) ---- */
+  .part-head{font-size:1.05rem;font-weight:800;color:var(--blue);margin:.6rem 0 .15rem}
+  .part-sub{color:var(--muted);font-size:.88rem;margin-bottom:.6rem;font-weight:600}
+  .verb-wrap{overflow-x:auto;margin-bottom:1.1rem;border:1.5px solid var(--line);border-radius:12px;padding:.4rem .5rem}
+  .verb-table{width:100%;border-collapse:collapse;min-width:600px;table-layout:fixed}
+  .verb-table th{color:#2f6fb5;text-align:left;font-size:.86rem;font-weight:800;padding:.4rem .3rem;border-bottom:1.5px solid #9aa6b8}
+  .verb-table th.nr{width:2.2rem}
+  .verb-table th.de{width:24%}
+  .verb-table td{padding:.35rem .3rem;border-bottom:1px solid #b7c0cd;vertical-align:top}
+  .verb-table tr:last-child td{border-bottom:none}
+  .verb-table td.nr{color:var(--blue);font-weight:800;font-size:.78rem;padding-top:.75rem}
+  .verb-table td.de{font-weight:700;padding-top:.7rem;overflow-wrap:anywhere}
+  .verb-table input{padding:.55rem .55rem;font-size:.98rem}
+  .verb-table tr.filled td{background:#fbfefc}
+  .verb-table tr.filled input{border-color:var(--ok-line)}
+  .verb-table .edits-left{font-size:.66rem;margin-top:.15rem}
+  /* schmale Bildschirme: je Verb Deutsch oben, darunter die drei Felder (Platzhalter nennen die Form) */
+  @media(max-width:640px){
+    .verb-wrap{overflow-x:visible}
+    .verb-table{min-width:0;table-layout:auto}
+    .verb-table thead{display:none}
+    .verb-table tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem;padding:.5rem 0;border-bottom:1px solid #b7c0cd}
+    .verb-table tr:last-child{border-bottom:none}
+    .verb-table td{display:block;border:none;padding:0}
+    .verb-table td.nr{display:none}
+    .verb-table td.de{grid-column:1/-1;order:-1;padding:0 0 .1rem}
+    .verb-table td.de::before{content:attr(data-nr) ". ";color:var(--blue)}
+    .verb-table input{font-size:.92rem;padding:.5rem .4rem}
+  }
+
   /* ---- Ergebnis ---- */
   .grade-big{
     font-size:3.6rem;font-weight:900;line-height:1;color:var(--blue);text-align:center;margin:.3rem 0;
@@ -221,7 +251,7 @@ const MAX_EDITS = 2;
 const TEST_PREFIXES = ['e7m-u2-', 'e7r-u2-'];
 
 const $ = id => document.getElementById(id);
-let items = [], answers = [], editCount = [], locked = [], testMeta = null;
+let items = [], answers = [], editCount = [], locked = [], felder = [], testMeta = null;
 let student = null, submitted = false, testRunning = false;
 
 /* ---------- Tests laden ---------- */
@@ -248,7 +278,7 @@ async function loadTests(){
     open.forEach(t => {
       const o = document.createElement('option');
       o.value = t.id;
-      o.textContent = t.title + ' (' + t.itemCount + ' Wörter)';
+      o.textContent = t.title + ' (' + t.itemCount + (/-probe/.test(t.id) ? ' Punkte)' : ' Wörter)');
       sel.appendChild(o);
     });
     // Direktlink aus der Lehrerseite (…?test=ID): diesen Test vorauswählen
@@ -309,18 +339,17 @@ $('btn-start').addEventListener('click', async () => {
     testMeta = data.test;
     items = data.items;
     answers   = items.map(() => '');
-    editCount = items.map(() => 0);
-    locked    = items.map(() => false);
     renderTest();
+    // Korrekturen zählen je Eingabefeld (eine Verbzeile hat drei Felder)
+    editCount = felder.map(() => 0);
+    locked    = felder.map(() => false);
     ProbeSchutz.start({ testId, code, box: $('questions'), extra: {
       // „2× korrigierbar“ mitsichern, sonst ließe es sich durch Neuladen zurücksetzen
       holen: () => ({ e: editCount, l: locked }),
-      setzen: (x) => (x.e || []).forEach((n, i) => {
-        if (i >= editCount.length) return;
-        editCount[i] = n; locked[i] = Boolean(x.l && x.l[i]);
-        const info = $('e' + i), inp = $('a' + i);
-        if (locked[i]) { inp.readOnly = true; info.textContent = 'Festgelegt – keine Korrektur mehr möglich'; info.classList.add('none'); }
-        else info.textContent = 'Noch ' + (MAX_EDITS - n) + '× korrigierbar';
+      setzen: (x) => (x.e || []).forEach((n, f) => {
+        if (f >= editCount.length) return;
+        editCount[f] = n; locked[f] = Boolean(x.l && x.l[f]);
+        zeigeKorrektur(f);
       })
     },
       // Testregeln: Die Zahlen nennt der Server (data.regel), er zählt mit. 0 heißt: dafür keine Note 6. Seit 24.11.2026 (Deutsch und
@@ -350,7 +379,46 @@ function renderTest(){
 
   const box = $('questions');
   box.innerHTML = '';
+  felder = [];
+  const istVerb = it => Boolean(it.verb) || /alle drei Formen/.test(it.hint || '');
+  const mitTeilen = items.some(istVerb) && items.some(it => !istVerb(it));
+  const punkte = n => n + (n === 1 ? ' Punkt' : ' Punkte');
+  let tabelle = null, teil = 0;
   items.forEach((it, i) => {
+    if(istVerb(it)){
+      // Unregelmäßige Verben: eine Tabelle wie in der „List of irregular verbs“ im Buch – Deutsch steht da,
+      // das Kind schreibt infinitive, simple past und past participle. Die Antwort geht als „see, saw, seen“ an den Server.
+      if(!tabelle){
+        const n = items.slice(i).findIndex(x => !istVerb(x)), anzahl = n < 0 ? items.length - i : n;
+        if(mitTeilen) teilKopf(box, ++teil, 'Unregelmäßige Verben (' + punkte(anzahl) + ')',
+          'Schreib zu jedem deutschen Verb alle drei Formen wie in der Liste im Buch. Eine Zeile gibt 1 Punkt – nur wenn alle drei Formen stimmen.');
+        const wrap = document.createElement('div');
+        wrap.className = 'verb-wrap';
+        wrap.innerHTML = '<table class="verb-table"><thead><tr><th class="nr"></th><th>infinitive</th><th>simple past</th>' +
+          '<th>past participle</th><th class="de">German</th></tr></thead><tbody></tbody></table>';
+        box.appendChild(wrap);
+        tabelle = wrap.querySelector('tbody');
+      }
+      const tr = document.createElement('tr');
+      tr.id = 'q' + i;
+      tr.innerHTML = '<td class="nr">' + it.nr + '</td><td></td><td></td><td></td><td class="de"></td>';
+      tr.cells[4].textContent = it.prompt;
+      tr.cells[4].dataset.nr = it.nr;
+      ['infinitive', 'simple past', 'past participle'].forEach((form, k) => {
+        const { inp, info } = neuesFeld(i, k, 'a' + i + '_' + k, form);
+        inp.setAttribute('aria-label', it.prompt + ': ' + form);
+        info.textContent = MAX_EDITS + '× korrigierbar';
+        tr.cells[k + 1].append(inp, info);
+      });
+      tabelle.appendChild(tr);
+      return;
+    }
+    if(tabelle || (mitTeilen && !teil)){
+      const anzahl = items.slice(i).findIndex(istVerb);
+      teilKopf(box, ++teil, 'Vokabeln (' + punkte(anzahl < 0 ? items.length - i : anzahl) + ')', 'Schreib das englische Wort. Jedes Wort gibt 1 Punkt.');
+    }
+    tabelle = null;
+
     const q = document.createElement('div');
     q.className = 'q'; q.id = 'q' + i;
 
@@ -365,40 +433,8 @@ function renderTest(){
     top.querySelector('.q-word').textContent = it.direction === 'de-en'
       ? String(it.prompt).replace(/\s*;\s*/g, ' / ') : it.prompt;
 
-    const inp = document.createElement('input');
-    inp.type = 'text'; inp.id = 'a' + i;
-    inp.autocomplete = 'off'; inp.spellcheck = false; inp.autocapitalize = 'off';
-    inp.setAttribute('autocorrect', 'off');
-    inp.placeholder = 'Deine Antwort …';
-
-    const info = document.createElement('div');
-    info.className = 'edits-left'; info.id = 'e' + i;
+    const { inp, info } = neuesFeld(i, null, 'a' + i, 'Deine Antwort …');
     info.textContent = 'Noch ' + MAX_EDITS + '× korrigierbar';
-
-    // Beim Verlassen des Feldes zaehlt eine Aenderung als Korrektur.
-    inp.addEventListener('focus', () => { inp.dataset.before = inp.value; });
-    inp.addEventListener('blur', () => {
-      if(locked[i]) return;
-      const before = inp.dataset.before || '';
-      const now = inp.value.trim();
-      if(now === before.trim()) return;
-
-      answers[i] = now;
-      if(before.trim() !== ''){
-        editCount[i]++;
-        if(editCount[i] >= MAX_EDITS){
-          locked[i] = true;
-          inp.readOnly = true;
-          info.textContent = 'Festgelegt – keine Korrektur mehr möglich';
-          info.classList.add('none');
-        } else {
-          info.textContent = 'Noch ' + (MAX_EDITS - editCount[i]) + '× korrigierbar';
-        }
-      }
-      updateBar();
-    });
-    inp.addEventListener('input', () => { answers[i] = inp.value.trim(); updateBar(); });
-
     q.append(top, inp, info);
     box.appendChild(q);
   });
@@ -406,11 +442,70 @@ function renderTest(){
   window.scrollTo(0, 0);
 }
 
+function teilKopf(box, nr, titel, text){
+  const h = document.createElement('div');
+  h.className = 'part-head';
+  h.textContent = String.fromCharCode(64 + nr) + ' · ' + titel;
+  const p = document.createElement('div');
+  p.className = 'part-sub';
+  p.textContent = text;
+  box.append(h, p);
+}
+
+/* Ein Eingabefeld: i = Aufgabe, k = Form (0–2) in einer Verbzeile oder null. Beim Verlassen des Feldes zählt eine
+   Änderung als Korrektur – je Feld höchstens MAX_EDITS, danach ist es fest. */
+function neuesFeld(i, k, id, placeholder){
+  const f = felder.length;
+  const inp = document.createElement('input');
+  inp.type = 'text'; inp.id = id;
+  inp.autocomplete = 'off'; inp.spellcheck = false; inp.autocapitalize = 'off';
+  inp.setAttribute('autocorrect', 'off');
+  inp.placeholder = placeholder;
+  const info = document.createElement('div');
+  info.className = 'edits-left';
+  felder.push({ i, k, inp, info });
+
+  inp.addEventListener('focus', () => { inp.dataset.before = inp.value; });
+  inp.addEventListener('blur', () => {
+    if(locked[f]) return;
+    const before = inp.dataset.before || '';
+    if(inp.value.trim() === before.trim()) return;
+    antwortVon(i);
+    if(before.trim() !== ''){
+      editCount[f]++;
+      if(editCount[f] >= MAX_EDITS) locked[f] = true;
+      zeigeKorrektur(f);
+    }
+    updateBar();
+  });
+  inp.addEventListener('input', () => { antwortVon(i); updateBar(); });
+  return { inp, info };
+}
+function zeigeKorrektur(f){
+  const { inp, info, k } = felder[f];
+  if(locked[f]){
+    inp.readOnly = true;
+    info.textContent = k === null ? 'Festgelegt – keine Korrektur mehr möglich' : 'fest';
+    info.classList.add('none');
+  } else {
+    const rest = MAX_EDITS - editCount[f];
+    info.textContent = k === null ? 'Noch ' + rest + '× korrigierbar' : rest + '× korrigierbar';
+  }
+}
+/* Antwort einer Aufgabe aus ihren Feldern: Verbzeile = „see, saw, seen“ (ein leeres Feld als ___, damit die Formen
+   an ihrer Stelle bleiben), sonst der Text des Feldes */
+function feldWerte(i){ return felder.filter(x => x.i === i).map(x => x.inp.value.trim()); }
+function antwortVon(i){
+  const w = feldWerte(i);
+  answers[i] = w.length > 1 ? (w.some(Boolean) ? w.map(x => x || '___').join(', ') : '') : (w[0] || '');
+}
+
 function updateBar(){
   let done = 0;
-  answers.forEach((a, i) => {
-    if(a && a.trim()){ done++; $('q' + i).classList.add('filled'); }
-    else { $('q' + i).classList.remove('filled'); }
+  items.forEach((_it, i) => {
+    const voll = feldWerte(i).every(Boolean);
+    if(voll) done++;
+    $('q' + i).classList.toggle('filled', voll);
   });
   $('bar-done').textContent = done;
   $('pbar').style.width = (items.length ? done / items.length * 100 : 0) + '%';
@@ -423,7 +518,7 @@ let abgabeLaeuft = false;
 async function abgeben(automatisch){
   if(submitted || abgabeLaeuft) return;
   if(!automatisch){
-    const offen = answers.filter(a => !a || !a.trim()).length;
+    const offen = felder.filter(x => !x.inp.value.trim()).length;   // leere Felder (eine Verbzeile hat drei)
     const frage = offen
       ? 'Es sind noch ' + offen + ' Felder leer. Trotzdem abgeben?\n\nNach dem Abgeben kannst du nichts mehr ändern.'
       : 'Test wirklich abgeben?\n\nNach dem Abgeben kannst du nichts mehr ändern.';
